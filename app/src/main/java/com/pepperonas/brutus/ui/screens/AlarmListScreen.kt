@@ -292,7 +292,7 @@ fun AlarmListScreen(
                         )
                     }
                     // Keep the FAB from covering the last card's actions.
-                    item { Spacer(modifier = Modifier.height(96.dp)) }
+                    item { Spacer(modifier = Modifier.height(112.dp)) }
                 }
             }
             }

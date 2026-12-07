@@ -3,6 +3,8 @@
 package com.pepperonas.brutus.ui.screens
 
 import android.content.res.Configuration
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.MediumFloatingActionButton
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -45,26 +47,21 @@ import com.pepperonas.brutus.R
 
 // Header, empty state and add button of the alarm list.
 
-/** Brand FAB with a press shape-morph: pill relaxes toward a squircle under the finger. */
+/** The Expressive medium FAB in brand red; its shape and press feedback come from the component. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun AddAlarmFab(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val corner by animateDpAsState(
-        targetValue = if (pressed) 12.dp else 20.dp,
-        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-        label = "fabCorner"
-    )
-    FloatingActionButton(
+    MediumFloatingActionButton(
         onClick = onClick,
-        shape = RoundedCornerShape(corner),
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
-        interactionSource = interaction,
         modifier = modifier,
     ) {
-        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.alarm_list_add))
+        Icon(
+            Icons.Default.Add,
+            contentDescription = stringResource(R.string.alarm_list_add),
+            modifier = Modifier.size(FloatingActionButtonDefaults.MediumIconSize),
+        )
     }
 }
 

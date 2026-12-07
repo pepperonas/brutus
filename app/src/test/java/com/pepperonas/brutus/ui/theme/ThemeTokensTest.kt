@@ -42,4 +42,10 @@ class ThemeTokensTest {
         val bad = offenders(Regex("""RoundedCornerShape\(\s*(size\s*=\s*)?\d+(\.\d+)?\.dp\s*\)"""))
         assertTrue(bad.isEmpty(), "use MaterialTheme.shapes or CircleShape:\n" + bad.joinToString("\n"))
     }
+
+    @Test
+    fun `every switch shows its state with a check, not only with colour`() {
+        val bad = offenders(Regex("""(?<![A-Za-z])Switch\("""))
+        assertTrue(bad.isEmpty(), "use BrutusSwitch:\n" + bad.joinToString("\n"))
+    }
 }

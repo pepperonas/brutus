@@ -3,6 +3,7 @@
 package com.pepperonas.brutus.ui.screens
 
 import android.content.res.Configuration
+import com.pepperonas.brutus.ui.theme.BrutusSwitch
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -211,7 +212,7 @@ internal fun AlarmCard(
                         tint = subColor
                     )
                 }
-                Switch(
+                BrutusSwitch(
                     checked = alarm.enabled,
                     onCheckedChange = { onToggle() },
                 )

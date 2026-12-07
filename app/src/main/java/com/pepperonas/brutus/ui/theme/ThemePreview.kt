@@ -46,8 +46,8 @@ private fun ThemeSpecimen() {
                 OutlinedButton(onClick = {}) { Text("Outlined") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Switch(checked = true, onCheckedChange = null)
-                Switch(checked = false, onCheckedChange = null)
+                BrutusSwitch(checked = true, onCheckedChange = null)
+                BrutusSwitch(checked = false, onCheckedChange = null)
             }
             SurfaceLadder()
             Row(

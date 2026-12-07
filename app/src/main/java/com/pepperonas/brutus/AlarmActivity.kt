@@ -41,6 +41,12 @@ class AlarmActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Back does nothing while it rings: the challenge must be solved. A callback, not an
+        // onBackPressed override — with predictive back (Android 13+) that override is skipped
+        // and Back would simply close the alarm screen.
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = Unit
+        })
 
         setupLockScreen()
         showAlarm(intent)
@@ -187,10 +193,5 @@ class AlarmActivity : ComponentActivity() {
         audioGuard?.detach()
         audioGuard = null
         super.onDestroy()
-    }
-
-    @Deprecated("Use onBackPressedDispatcher")
-    override fun onBackPressed() {
-        // Back-Button blockiert - Challenge muss bestanden werden
     }
 }

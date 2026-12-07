@@ -45,7 +45,9 @@ Jede Phase ist ein eigener Commit/Release-Schritt, Tests bleiben grün, Bildschi
 - Alle 25 `fontSize` durch Rollen ersetzen; große Ziffern (Timer, Stoppuhr, Alarm, Challenges) bekommen eigene benannte Stile in `Type.kt` (z. B. `displayClock`, `displayChallenge`) statt `.copy(fontSize=…)`.
 - Alle 22 `RoundedCornerShape` auf `MaterialTheme.shapes` bzw. M3E-Formen (`MaterialShapes`) umstellen; gepinnt durch einen Test, der `fontSize = <Zahl>.sp` und `RoundedCornerShape` außerhalb von `ui/theme/` verbietet.
 
-### Phase 2 — Expressive Komponenten
+### Phase 2 — Expressive Komponenten (teilweise erledigt 2026-12-07)
+- Erledigt: `MediumFloatingActionButton` statt handgebautem Eckenmorph; Einstellungen mit `LargeFlexibleTopAppBar` (klappt beim Scrollen ein); alle Schalter über `BrutusSwitch` mit Haken im Daumen (Test verbietet nackte `Switch`).
+- Offen: gruppierte Einstellungsliste, Connected-Button-Groups für Schnellwahl/Klänge, Form-Morph der Weckerkarten.
 - FAB → `MediumFloatingActionButton` (Morph kommt vom Komponenten-Zustand, nicht von Hand); prüfen, ob „Neuer Wecker / Aus Vorlage“ als `FloatingActionButtonMenu` sinnvoll ist.
 - Einstellungen: `LargeFlexibleTopAppBar` mit Einklappen beim Scrollen; Einträge als gruppierte Liste (Segmente mit oben/unten gerundeten Ecken, M3E-Listenstil).
 - Schalter mit Daumen-Icon (Haken) wo es eine Ein/Aus-Aussage ist.
@@ -53,6 +55,7 @@ Jede Phase ist ein eigener Commit/Release-Schritt, Tests bleiben grün, Bildschi
 - Wecker-Karten: Formwechsel beim Aktivieren (M3E-Shape-Morph) statt nur Farbe.
 
 ### Phase 3 — Systemverhalten nach Android-Richtlinien
+- Erledigt 2026-12-07: Predictive Back an (`enableOnBackInvokedCallback`). Der Weckbildschirm blockiert Zurück jetzt über einen Dispatcher-Callback — der alte `onBackPressed`-Override wäre unter Predictive Back übersprungen worden (`AlarmActivityBackTest`, Gegenprobe gefangen).
 - Predictive Back einschalten (`android:enableOnBackInvokedCallback="true"`), Sheets und Einstellungen mit `PredictiveBackHandler`-Animation; Weckbildschirm bewusst ausnehmen (Zurück darf dort nichts tun).
 - Tastatur-Insets überall prüfen (Wecker-Name im Sheet, Mitteilung, Weltuhr-Suche).
 - Große Bildschirme/Landscape: `NavigationRail` bzw. `WindowSizeClass`-Layout für Tablets und Foldables.

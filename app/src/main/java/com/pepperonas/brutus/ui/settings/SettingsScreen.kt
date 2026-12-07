@@ -1,6 +1,8 @@
 package com.pepperonas.brutus.ui.settings
 
 import android.Manifest
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.pepperonas.brutus.ui.theme.BrutusSwitch
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -53,7 +55,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -122,18 +124,25 @@ fun SettingsScreen(
         scope.launch { snackbar.showSnackbar(openFailed) }
     }
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.titleLarge) },
+            // Expressive large bar: big title at rest, collapses to a small bar on scroll.
+            LargeFlexibleTopAppBar(
+                title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.settings_back))
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                ),
+                scrollBehavior = scrollBehavior,
             )
         },
     ) { padding ->
@@ -604,7 +613,7 @@ internal fun SwitchRow(title: String, hint: String?, checked: Boolean, onToggle:
             }
         }
         Spacer(Modifier.size(16.dp))
-        Switch(checked = checked, onCheckedChange = null)
+        BrutusSwitch(checked = checked, onCheckedChange = null)
     }
 }
 

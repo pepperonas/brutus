@@ -3,6 +3,7 @@
 package com.pepperonas.brutus.ui.screens
 
 import android.content.res.Configuration
+import com.pepperonas.brutus.ui.theme.BrutusSwitch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -100,7 +101,7 @@ internal fun ModeToggleRow(
                 color = bodyColor
             )
         }
-        Switch(
+        BrutusSwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             enabled = enabled,
