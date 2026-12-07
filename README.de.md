@@ -17,7 +17,7 @@
 <h3>👉 <a href="https://brutus.celox.io">brutus.celox.io</a> — Funktionen, <a href="https://brutus.celox.io/#sounds">alle 25 Töne zum Anhören</a>, FAQ und immer die neueste APK</h3>
 
 <!-- BADGES:BIG — version, unit tests and lines of code; ReadmeSyncTest keeps them true. -->
-[![version](https://img.shields.io/badge/version-2.6.0-E53935?style=for-the-badge&logo=android&logoColor=white)](https://github.com/pepperonas/brutus/releases/latest)
+[![version](https://img.shields.io/badge/version-2.7.0-E53935?style=for-the-badge&logo=android&logoColor=white)](https://github.com/pepperonas/brutus/releases/latest)
 [![unit tests](https://img.shields.io/badge/unit%20tests-451-2E9E5B?style=for-the-badge&logo=junit5&logoColor=white)](#tests-und-ci)
 [![lines of code](https://img.shields.io/badge/lines%20of%20code-12.7k-4B6BDF?style=for-the-badge&logo=kotlin&logoColor=white)](app/src/main/java/com/pepperonas/brutus)
 [![test code](https://img.shields.io/badge/test%20code-6.6k-2E9E5B?style=for-the-badge&logo=kotlin&logoColor=white)](app/src/test/java/com/pepperonas/brutus)

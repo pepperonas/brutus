@@ -4,6 +4,38 @@
 
 Alle nennenswerten Änderungen an Brutus stehen hier. Versionen folgen [SemVer](https://semver.org).
 
+## [2.7.0] — 2026-12-07 · Tippbarer Timer, stille Vorschau, Material 3 Expressive
+
+### Neu
+- **Timer:** Stunden, Minuten und Sekunden sind Zahlenfelder — antippen, auf der Zifferntastatur tippen; zwei
+  Ziffern springen ins nächste Feld, Werte werden begrenzt. Die +/−-Knöpfe bleiben.
+- **Weckzeit:** Die Zeitwahl schaltet zwischen Zifferblatt und Tastatureingabe um.
+- **Timer-Endton verstummt** nach 10 Minuten ohne Reaktion und hinterlässt einen wegwischbaren Hinweis;
+  solange die App offen ist, stoppt eine Lautstärketaste ihn.
+
+### Geändert
+- **Material 3 Expressive:** mittelgroßer FAB, großer Einstellungstitel, der beim Scrollen einklappt,
+  Einstellungen als gruppierte Liste, Schalter mit Haken im Daumen, Weckerkarten wechseln beim Einschalten die
+  Form, Predictive Back. Schriftgrößen und Ecken kommen nur noch aus dem Theme.
+- **Bedienhilfen:** Die Plus/Minus-Knöpfe sagen, was sie ändern („Rechenaufgaben erhöhen“), der ⋮-Knopf heißt
+  „Weitere Optionen“.
+
+### Behoben
+- **Ein vorgehörter Klang ließ sich nicht abschalten:** Vorschauen im Timer, im Wecker-Editor und bei der
+  Sunrise-Auswahl liefen in Schleife, bis jemand das kleine „Stopp“ fand. Jetzt enden sie nach 8 Sekunden und
+  stoppen beim Verlassen von Tab, Blatt oder App; die Lautstärketasten regeln in der App die Weckerlautstärke.
+  Ein Testalarm endet, sobald er nicht mehr zu sehen ist.
+- **QR-Aufgabe ohne Kamera sperrte ein:** Das Recht wurde erst beim Klingeln abgefragt, wo Zurück gesperrt
+  ist, und eine scheiternde Kamera zeigte eine endlose Ladeanzeige. Jetzt wird das Recht beim Einschalten von
+  QR abgefragt; klingelt es ohne Kamera, gibt es „Kamera erlauben“ und „Stattdessen Rechenaufgaben lösen“
+  (gleiche Anzahl und Schwierigkeit).
+- Die README versprach eine einstellbare Schrittzahl und eine leisere Testlautstärke für Hardcore-Wecker;
+  beides berichtigt.
+
+### Tests
+- 427 → 451: tippbare Timer-Felder, begrenzte Vorschau, Zeitlimit des Timers, Zurück auf dem Weckbildschirm
+  unter Predictive Back, Theme-Werte und Schalter, Formwechsel der Karten.
+
 ## [2.6.0] — 2026-11-08 · Lauter werden, Urlaubsmodus und eine echte Sicherung
 
 ### Neu

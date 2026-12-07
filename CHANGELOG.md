@@ -4,6 +4,37 @@
 
 All notable changes to Brutus are documented here. Versions follow [SemVer](https://semver.org).
 
+## [2.7.0] — 2026-12-07 · Typeable timer, quiet previews, Material 3 Expressive
+
+### Added
+- **Timer:** hours, minutes and seconds are number fields — tap one, type on the number keyboard; two digits
+  jump to the next field, values are clamped. The +/− steppers stay.
+- **Alarm time:** the time picker switches between dial and keyboard input.
+- **Timer finish tone goes quiet** after 10 minutes nobody answered and leaves a dismissible note; while the
+  app is open, a volume key stops it.
+
+### Changed
+- **Material 3 Expressive:** medium FAB, a large settings title that collapses on scroll, settings as a grouped
+  list, switches with a check in the thumb, alarm cards that change shape when switched on, predictive back.
+  Font sizes and corners now come only from the theme.
+- **Accessibility:** steppers say what they change ("Increase Math problems"), the ⋮ button reads "More
+  options".
+
+### Fixed
+- **A previewed sound could not be stopped:** previews in the timer, the alarm editor and the Sunrise picker
+  looped until someone found the small "Stop". They now end after 8 seconds and stop when the tab, sheet or
+  app is left; the volume keys control the alarm volume inside the app. A test alarm ends when it leaves the
+  screen.
+- **QR challenge without a camera trapped you:** the permission was only asked while ringing, where Back is
+  locked, and a failing camera showed an endless loading indicator. The permission is now asked when QR is
+  switched on; while ringing without a camera the screen offers "Allow camera" and "Solve math problems
+  instead" (same count and difficulty).
+- The README promised a configurable step count and a lower test volume for Hardcore alarms; both corrected.
+
+### Tests
+- 427 → 451: typed timer fields, bounded previews, the timer's ring limit, Back on the alarm screen under
+  predictive back, theme tokens and switches, the card shape morph.
+
 ## [2.6.0] — 2026-11-08 · Crescendo, vacation mode and a real backup
 
 ### Added
