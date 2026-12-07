@@ -364,7 +364,7 @@ private fun TimeUnitStepper(
             onClick = { if (value + 1 <= max) onChange(value + 1) },
             enabled = value < max,
         ) {
-            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.timer_increase, fullName))
+            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.action_increase, fullName))
         }
         TimerUnitField(
             value = value,
@@ -379,7 +379,7 @@ private fun TimeUnitStepper(
             onClick = { if (value - 1 >= min) onChange(value - 1) },
             enabled = value > min,
         ) {
-            Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.timer_decrease, fullName))
+            Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.action_decrease, fullName))
         }
         Text(
             label,

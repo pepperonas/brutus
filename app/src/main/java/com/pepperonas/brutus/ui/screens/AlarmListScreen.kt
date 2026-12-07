@@ -195,7 +195,7 @@ fun AlarmListScreen(
                     IconButton(onClick = { menuOpen = true }) {
                         Icon(
                             Icons.Default.MoreVert,
-                            contentDescription = stringResource(R.string.action_more),
+                            contentDescription = stringResource(R.string.action_more_options),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }

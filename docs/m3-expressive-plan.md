@@ -59,7 +59,7 @@ Jede Phase ist ein eigener Commit/Release-Schritt, Tests bleiben grün, Bildschi
 - Predictive Back einschalten (`android:enableOnBackInvokedCallback="true"`), Sheets und Einstellungen mit `PredictiveBackHandler`-Animation; Weckbildschirm bewusst ausnehmen (Zurück darf dort nichts tun).
 - Tastatur-Insets überall prüfen (Wecker-Name im Sheet, Mitteilung, Weltuhr-Suche).
 - Große Bildschirme/Landscape: `NavigationRail` bzw. `WindowSizeClass`-Layout für Tablets und Foldables.
-- Bedienhilfen: alle Touch-Ziele ≥ 48 dp, eindeutige `contentDescription` (die drei generischen ersetzen), 13 `contentDescription = null` auf rein dekorativ prüfen, Schriftgröße 200 % ohne Abschneiden.
+- Bedienhilfen: erledigt 2026-12-07 — die drei generischen Labels ersetzt („Anzahl Rechenaufgaben erhöhen“, „Weitere Optionen“), alle `contentDescription = null` geprüft (stehen neben sichtbarem Text). Offen: Touch-Ziele ≥ 48 dp am Gerät messen, Schriftgröße 200 % ohne Abschneiden.
 - Optional: Dynamic Color als Standard anbieten (heute Opt-in) — Markenrot bleibt Rückfall.
 
 ### Phase 4 — Abnahme

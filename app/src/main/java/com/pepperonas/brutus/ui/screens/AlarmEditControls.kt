@@ -179,7 +179,7 @@ internal fun CountStepper(
         ) {
             Icon(
                 Icons.Default.Remove,
-                contentDescription = stringResource(R.string.action_less),
+                contentDescription = stringResource(R.string.action_decrease, label),
                 tint = MaterialTheme.colorScheme.primary
             )
         }
@@ -197,7 +197,7 @@ internal fun CountStepper(
         ) {
             Icon(
                 Icons.Default.Add,
-                contentDescription = stringResource(R.string.action_more),
+                contentDescription = stringResource(R.string.action_increase, label),
                 tint = MaterialTheme.colorScheme.primary
             )
         }

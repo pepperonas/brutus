@@ -15,8 +15,7 @@
     <string name="action_save">Speichern</string>
     <string name="action_close">Schliessen</string>
     <string name="action_share">Teilen</string>
-    <string name="action_more">Mehr</string>
-    <string name="action_less">Weniger</string>
+    <string name="action_more_options">Weitere Optionen</string>
 
     <!-- ===================== Untere Navigation ===================== -->
     <string name="nav_alarm">Alarm</string>
@@ -257,8 +256,8 @@
     <string name="timer_field_hours">Stunden</string>
     <string name="timer_field_minutes">Minuten</string>
     <string name="timer_field_seconds">Sekunden</string>
-    <string name="timer_increase">%1$s erhöhen</string>
-    <string name="timer_decrease">%1$s verringern</string>
+    <string name="action_increase">%1$s erhöhen</string>
+    <string name="action_decrease">%1$s verringern</string>
     <string name="timer_cancelled">Timer abgebrochen</string>
 
     <!-- ===================== Countdown-Kopfzeile ===================== -->
