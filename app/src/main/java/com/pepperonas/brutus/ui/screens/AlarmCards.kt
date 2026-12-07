@@ -3,6 +3,8 @@
 package com.pepperonas.brutus.ui.screens
 
 import android.content.res.Configuration
+import androidx.compose.ui.graphics.Shape
+import com.pepperonas.brutus.ui.theme.rememberEnabledCardShape
 import com.pepperonas.brutus.ui.theme.BrutusSwitch
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
@@ -69,6 +71,7 @@ internal fun DismissableAlarmCard(
     onClick: () -> Unit,
 ) {
     val haptics = rememberBrutusHaptics()
+    val cardShape = rememberEnabledCardShape(alarm.enabled)
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
             if (value == SwipeToDismissBoxValue.EndToStart) {
@@ -97,7 +100,7 @@ internal fun DismissableAlarmCard(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(MaterialTheme.shapes.large)
+                    .clip(cardShape)
                     .drawBehind { drawRect(errorContainer.copy(alpha = (fraction() * 2.5f).coerceIn(0f, 1f))) },
                 contentAlignment = Alignment.CenterEnd
             ) {
@@ -126,6 +129,7 @@ internal fun DismissableAlarmCard(
             onDelete = onDelete,
             onCopy = onCopy,
             onClick = onClick,
+            shape = cardShape,
         )
     }
 }
@@ -145,7 +149,8 @@ internal fun AlarmCard(
     onToggle: () -> Unit,
     onDelete: () -> Unit,
     onCopy: () -> Unit,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    shape: Shape = rememberEnabledCardShape(alarm.enabled),
 ) {
     val cs = MaterialTheme.colorScheme
     val dim = !alarm.enabled
@@ -167,7 +172,7 @@ internal fun AlarmCard(
     Card(
         onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        shape = MaterialTheme.shapes.large,
+        shape = shape,
         border = if (isNext && alarm.enabled) BorderStroke(2.dp, cs.primary) else null,
         modifier = Modifier.fillMaxWidth()
     ) {

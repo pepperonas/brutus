@@ -47,7 +47,8 @@ Jede Phase ist ein eigener Commit/Release-Schritt, Tests bleiben grün, Bildschi
 
 ### Phase 2 — Expressive Komponenten (teilweise erledigt 2026-12-07)
 - Erledigt: `MediumFloatingActionButton` statt handgebautem Eckenmorph; Einstellungen mit `LargeFlexibleTopAppBar` (klappt beim Scrollen ein); alle Schalter über `BrutusSwitch` mit Haken im Daumen (Test verbietet nackte `Switch`).
-- Offen: gruppierte Einstellungsliste, Connected-Button-Groups für Schnellwahl/Klänge, Form-Morph der Weckerkarten.
+- Erledigt: Einstellungen als gruppierte Segment-Liste (je Zeile ein Segment, 2 dp Abstand, außen große, innen kleine Ecken, Hinweis als Fußtext); Weckerkarten wechseln beim Ein-/Ausschalten die Form (`MorphShape` zwischen `shapes.large` und `extraLarge`, Feder aus dem Motion-Scheme, bei reduzierter Bewegung sofort).
+- Bewusst nicht: Connected-Button-Groups für Timer-Schnellwahl (6 Aktionen) und Klangwahl (über 5 Optionen) — M3 sieht verbundene Gruppen für 2–5 Optionen vor, dort bleiben Chips richtig.
 - FAB → `MediumFloatingActionButton` (Morph kommt vom Komponenten-Zustand, nicht von Hand); prüfen, ob „Neuer Wecker / Aus Vorlage“ als `FloatingActionButtonMenu` sinnvoll ist.
 - Einstellungen: `LargeFlexibleTopAppBar` mit Einklappen beim Scrollen; Einträge als gruppierte Liste (Segmente mit oben/unten gerundeten Ecken, M3E-Listenstil).
 - Schalter mit Daumen-Icon (Haken) wo es eine Ein/Aus-Aussage ist.

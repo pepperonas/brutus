@@ -18,7 +18,7 @@
 
 <!-- BADGES:BIG — version, unit tests and lines of code; ReadmeSyncTest keeps them true. -->
 [![version](https://img.shields.io/badge/version-2.6.0-E53935?style=for-the-badge&logo=android&logoColor=white)](https://github.com/pepperonas/brutus/releases/latest)
-[![unit tests](https://img.shields.io/badge/unit%20tests-448-2E9E5B?style=for-the-badge&logo=junit5&logoColor=white)](#tests-und-ci)
+[![unit tests](https://img.shields.io/badge/unit%20tests-451-2E9E5B?style=for-the-badge&logo=junit5&logoColor=white)](#tests-und-ci)
 [![lines of code](https://img.shields.io/badge/lines%20of%20code-12.7k-4B6BDF?style=for-the-badge&logo=kotlin&logoColor=white)](app/src/main/java/com/pepperonas/brutus)
 [![test code](https://img.shields.io/badge/test%20code-6.6k-2E9E5B?style=for-the-badge&logo=kotlin&logoColor=white)](app/src/test/java/com/pepperonas/brutus)
 [![sounds](https://img.shields.io/badge/sounds-25-FF5252?style=for-the-badge&logo=audiomack&logoColor=white)](https://brutus.celox.io/#sounds)
@@ -958,7 +958,7 @@ app/src/main/res/
 
 ## Tests und CI
 
-448 JVM-Unit-Tests sichern die Stellen, an denen ein Fehler bedeutet, dass jemand verschläft: was tatsächlich im `AlarmManager` landet, die Weckzeit-Arithmetik, die Persistenz, die Vollständigkeit beider Übersetzungen und jeden String, den der Nutzer auf einem Ziffernblatt liest. Es gibt keine Instrumentierungstests — die gesamte Suite läuft in Sekunden auf der JVM.
+451 JVM-Unit-Tests sichern die Stellen, an denen ein Fehler bedeutet, dass jemand verschläft: was tatsächlich im `AlarmManager` landet, die Weckzeit-Arithmetik, die Persistenz, die Vollständigkeit beider Übersetzungen und jeden String, den der Nutzer auf einem Ziffernblatt liest. Es gibt keine Instrumentierungstests — die gesamte Suite läuft in Sekunden auf der JVM.
 
 | Suite | Tests | Was sie festnagelt |
 |-------|-------|--------------------|
@@ -990,6 +990,7 @@ app/src/main/res/
 | `ui/settings/AboutLinksTest` | 5 | die Links der Info-Karte, PayPal-Empfänger/Währung/Notiz, die genannte Lizenz ist die des Repos, die mitgelieferte Schriftlizenz gleicht `THIRD_PARTY_LICENSES` |
 | `ui/settings/ThemeModeTest` | 3 | System/Hell/Dunkel werden gespeichert; die Namen sind ein Vertrag |
 | `ui/theme/ThemeTokensTest` | 4 | kein Bildschirm setzt eine feste Schriftgröße oder Eckenrundung oder nutzt einen Schalter ohne Haken-Daumen — Größen und Formen kommen aus `Type.kt`/`Shape.kt` (berechnete Press-Morph-Ecken bleiben erlaubt) |
+| `ui/theme/MorphShapeTest` | 3 | der Formwechsel der Weckerkarte beginnt und endet genau auf den Theme-Formen, mischt Ecke für Ecke, und ein Feder-Überschwinger zeichnet nie über die Enden hinaus |
 | `AlarmActivityBackTest` | 2 | Predictive Back ist an, und Zurück schließt einen klingelnden Wecker trotzdem nicht (Dispatcher-Callback — der alte `onBackPressed`-Override wird unter Predictive Back übersprungen) |
 | `ui/alarm/SnoozeGestureTest` | 3 | die 85-%-Schwelle zählt nur die Position |
 | `ui/theme/RollingNumberTest` | 2 | Zahlen rollen in Richtung der Änderung |
@@ -1023,7 +1024,7 @@ app/src/main/res/
 | `scheduler/AlarmSchedulerConstantsTest` | 4 | Ultra-Hardcore-Offsets, Sunrise-Vorlauf, Eindeutigkeit der Intent-Extras |
 
 ```bash
-./gradlew :app:testDebugUnitTest          # alle 448
+./gradlew :app:testDebugUnitTest          # alle 451
 ./gradlew :app:testDebugUnitTest --tests '*NextAlarmCalculatorTest'
 # HTML-Report: app/build/reports/tests/testDebugUnitTest/index.html
 ```

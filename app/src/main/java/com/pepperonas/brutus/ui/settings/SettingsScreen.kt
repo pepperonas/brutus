@@ -155,10 +155,9 @@ fun SettingsScreen(
                 .padding(bottom = 24.dp),
         ) {
             SettingsSection(stringResource(R.string.settings_appearance)) {
-                ThemeModeRow()
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                item { ThemeModeRow() }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) item {
                     val dynamicOn by ThemeSettings.dynamicColorFlow(context).collectAsState(initial = false)
-                    Spacer(Modifier.height(16.dp))
                     SwitchRow(
                         title = stringResource(R.string.alarm_list_material_you),
                         hint = stringResource(R.string.settings_dynamic_color_hint),
@@ -172,58 +171,97 @@ fun SettingsScreen(
             }
 
             SettingsSection(stringResource(R.string.settings_vacation)) {
-                VacationRow(openPicker = openVacation, onPickerOpened = onVacationOpened)
+                item { VacationRow(openPicker = openVacation, onPickerOpened = onVacationOpened) }
             }
 
-            SettingsSection(stringResource(R.string.settings_ringing)) {
-                CrescendoRow()
-                Spacer(Modifier.height(16.dp))
-                RingLimitRow()
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    stringResource(R.string.settings_ringing_calls_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            SettingsSection(
+                stringResource(R.string.settings_ringing),
+                footer = stringResource(R.string.settings_ringing_calls_hint),
+            ) {
+                item { CrescendoRow() }
+                item { RingLimitRow() }
             }
 
             SettingsSection(stringResource(R.string.settings_sunrise)) {
-                SunriseSoundRow()
+                item { SunriseSoundRow() }
             }
 
             SettingsSection(stringResource(R.string.settings_notifications)) {
-                UpcomingLeadRow()
-                Spacer(Modifier.height(16.dp))
-                UpdateCheckRow()
-                notificationExtras()
+                item { UpcomingLeadRow() }
+                item {
+                    UpdateCheckRow()
+                    notificationExtras()
+                }
             }
 
             SettingsSection(stringResource(R.string.settings_backup)) {
-                BackupRow(snackbar)
+                item { BackupRow(snackbar) }
             }
 
             SettingsSection(stringResource(R.string.settings_about)) {
-                AboutSection(onOpenFailed = ::reportOpenFailed)
+                item { AboutSection(onOpenFailed = ::reportOpenFailed) }
             }
         }
     }
 }
 
 @Composable
-private fun SettingsSection(title: String, content: @Composable () -> Unit) {
+private fun SettingsSection(
+    title: String,
+    footer: String? = null,
+    build: SettingsGroup.() -> Unit,
+) {
+    val items = SettingsGroup().apply(build).items
     Text(
         title,
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(top = 24.dp, bottom = 12.dp),
     )
-    Card(
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(20.dp)) { content() }
+    // M3 Expressive grouped list: every row is its own segment, 2 dp apart; the group's outer
+    // corners are large, the seams between segments small.
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        items.forEachIndexed { index, row ->
+            Card(
+                shape = segmentShape(index, items.size),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(20.dp)) { row() }
+            }
+        }
     }
+    if (footer != null) {
+        Text(
+            footer,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp),
+        )
+    }
+}
+
+/** Collects the rows of one settings group; each becomes a segment. */
+internal class SettingsGroup {
+    val items = mutableListOf<@Composable () -> Unit>()
+    fun item(content: @Composable () -> Unit) {
+        items += content
+    }
+}
+
+/** Outer corners of the group from the large shape, inner seams from the small one. */
+@Composable
+internal fun segmentShape(index: Int, count: Int): androidx.compose.ui.graphics.Shape {
+    val outer = MaterialTheme.shapes.extraLarge
+    val inner = MaterialTheme.shapes.extraSmall.topStart
+    val first = index == 0
+    val last = index == count - 1
+    return outer.copy(
+        topStart = if (first) outer.topStart else inner,
+        topEnd = if (first) outer.topEnd else inner,
+        bottomStart = if (last) outer.bottomStart else inner,
+        bottomEnd = if (last) outer.bottomEnd else inner,
+    )
 }
 
 @Composable

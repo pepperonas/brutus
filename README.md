@@ -18,7 +18,7 @@
 
 <!-- BADGES:BIG — version, unit tests and lines of code; ReadmeSyncTest keeps them true. -->
 [![version](https://img.shields.io/badge/version-2.6.0-E53935?style=for-the-badge&logo=android&logoColor=white)](https://github.com/pepperonas/brutus/releases/latest)
-[![unit tests](https://img.shields.io/badge/unit%20tests-448-2E9E5B?style=for-the-badge&logo=junit5&logoColor=white)](#tests-and-ci)
+[![unit tests](https://img.shields.io/badge/unit%20tests-451-2E9E5B?style=for-the-badge&logo=junit5&logoColor=white)](#tests-and-ci)
 [![lines of code](https://img.shields.io/badge/lines%20of%20code-12.7k-4B6BDF?style=for-the-badge&logo=kotlin&logoColor=white)](app/src/main/java/com/pepperonas/brutus)
 [![test code](https://img.shields.io/badge/test%20code-6.6k-2E9E5B?style=for-the-badge&logo=kotlin&logoColor=white)](app/src/test/java/com/pepperonas/brutus)
 [![sounds](https://img.shields.io/badge/sounds-25-FF5252?style=for-the-badge&logo=audiomack&logoColor=white)](https://brutus.celox.io/#sounds)
@@ -979,7 +979,7 @@ app/src/main/res/
 
 ## Tests and CI
 
-448 JVM unit tests guard the parts where a bug means someone oversleeps: what actually lands in
+451 JVM unit tests guard the parts where a bug means someone oversleeps: what actually lands in
 `AlarmManager`, the alarm-time arithmetic, persistence, the completeness of both translations, and
 every string the user reads on a clock face. There are no instrumented tests — the whole suite runs
 on the JVM in seconds.
@@ -1014,6 +1014,7 @@ on the JVM in seconds.
 | `ui/settings/AboutLinksTest` | 5 | the About links, PayPal recipient/currency/note, the licence named in-app is the repo's, the bundled font licence equals `THIRD_PARTY_LICENSES` |
 | `ui/settings/ThemeModeTest` | 3 | System/Light/Dark round-trips; stored names are a persisted contract |
 | `ui/theme/ThemeTokensTest` | 4 | no screen sets a literal font size or corner radius or uses a switch without the check thumb — sizes and shapes come from `Type.kt`/`Shape.kt` (computed press-morph corners stay allowed) |
+| `ui/theme/MorphShapeTest` | 3 | the alarm card's shape morph starts and ends exactly on the theme shapes, mixes corner by corner, and a spring overshoot never draws past the ends |
 | `AlarmActivityBackTest` | 2 | predictive back is on, and Back still cannot close a ringing alarm (a dispatcher callback — the old `onBackPressed` override is skipped under predictive back) |
 | `ui/alarm/SnoozeGestureTest` | 3 | the 85 % point of no return is position-only |
 | `ui/theme/RollingNumberTest` | 2 | numbers roll in the direction of the change |
@@ -1047,7 +1048,7 @@ on the JVM in seconds.
 | `scheduler/AlarmSchedulerConstantsTest` | 4 | Ultra Hardcore offsets, sunrise lead time, intent-extra uniqueness |
 
 ```bash
-./gradlew :app:testDebugUnitTest          # all 448
+./gradlew :app:testDebugUnitTest          # all 451
 ./gradlew :app:testDebugUnitTest --tests '*NextAlarmCalculatorTest'
 # HTML report: app/build/reports/tests/testDebugUnitTest/index.html
 ```
