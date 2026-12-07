@@ -1,6 +1,7 @@
 package com.pepperonas.brutus.ui.alarm
 
 import com.pepperonas.brutus.util.rememberBrutusHaptics
+import com.pepperonas.brutus.ui.theme.mathProblem
 import com.pepperonas.brutus.ui.theme.rememberReducedMotion
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.LaunchedEffect
@@ -178,7 +179,7 @@ fun MathChallenge(
 
         Text(
             text = problem.display,
-            style = MaterialTheme.typography.displaySmall.copy(fontSize = 40.sp),
+            style = MaterialTheme.typography.mathProblem,
             color = Color.White,
             textAlign = TextAlign.Center
         )

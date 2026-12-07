@@ -208,7 +208,7 @@ fun SwipeToSnoozeButton(
                 text = swipeHint,
                 color = accent,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier
                     .padding(end = 6.dp)
                     .graphicsLayer { alpha = hintAlpha.value }

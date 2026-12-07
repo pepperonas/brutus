@@ -139,7 +139,7 @@ fun QrChallenge(
             Box(
                 modifier = Modifier
                     .size(280.dp)
-                    .border(3.dp, borderColor, RoundedCornerShape(28.dp)),
+                    .border(3.dp, borderColor, MaterialTheme.shapes.extraLarge),
                 contentAlignment = Alignment.Center
             ) {
                 AndroidView(

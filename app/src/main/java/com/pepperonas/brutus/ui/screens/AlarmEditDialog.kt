@@ -474,7 +474,7 @@ fun AlarmEditDialog(
                     contentDescription = stringResource(R.string.edit_qr_content_description),
                     modifier = Modifier
                         .size(220.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .align(Alignment.CenterHorizontally)
                 )
                 Spacer(modifier = Modifier.height(8.dp))

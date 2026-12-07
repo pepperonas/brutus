@@ -40,7 +40,8 @@ Jede Phase ist ein eigener Commit/Release-Schritt, Tests bleiben grün, Bildschi
 - ~~Timer-Klingeln ohne Zeitlimit~~ erledigt 2026-12-06: verstummt nach 10 Min. mit Hinweis, Lautstärketaste stoppt es in der App. Außerhalb der App (Bildschirm aus) bräuchte das eine MediaSession — nicht gebaut.
 - Lint stürzt im Compose-Detector `ComposableFlowOperatorDetector` an `AlarmActivity.kt` ab — schon auf v2.6.0, nicht durch diese Änderungen; abschalten wie `NullSafeMutableLiveData` oder Lint-Version anheben.
 
-### Phase 1 — Typo und Formen nur noch aus dem Theme
+### Phase 1 — Typo und Formen nur noch aus dem Theme (erledigt 2026-12-07)
+- Umgesetzt: acht benannte Ziffern-Rollen in `Type.kt` (`sunriseClock`, `alarmClock`, `stepCounter`, `shakeCounter`, `stopwatchReadout`, `timerReadout`, `timerField`, `mathProblem`), alle übrigen Größen auf M3-Rollen; feste Ecken auf `MaterialTheme.shapes`/`CircleShape`. Berechnete Ecken (Press-Morphs, Pillen aus gemessener Höhe) bleiben. `ThemeTokensTest` wacht, zwei Mutationen gefangen. Leichte Größenänderungen: UHC-Überschrift 28→24 sp, Sunrise-Knopf 17→16, Timer-Start 18→16, Schließen-Knopf 18→20, Swipe-Hinweis 15→14, Weltuhr-Suche 28→Pille, QR-Rahmen 28→32 dp.
 - Alle 25 `fontSize` durch Rollen ersetzen; große Ziffern (Timer, Stoppuhr, Alarm, Challenges) bekommen eigene benannte Stile in `Type.kt` (z. B. `displayClock`, `displayChallenge`) statt `.copy(fontSize=…)`.
 - Alle 22 `RoundedCornerShape` auf `MaterialTheme.shapes` bzw. M3E-Formen (`MaterialShapes`) umstellen; gepinnt durch einen Test, der `fontSize = <Zahl>.sp` und `RoundedCornerShape` außerhalb von `ui/theme/` verbietet.
 

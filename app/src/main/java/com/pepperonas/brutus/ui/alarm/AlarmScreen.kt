@@ -1,6 +1,7 @@
 package com.pepperonas.brutus.ui.alarm
 
 import androidx.compose.animation.AnimatedContent
+import com.pepperonas.brutus.ui.theme.alarmClock
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.scaleIn
@@ -158,7 +159,7 @@ fun AlarmScreen(
                     text = currentTime,
                     // displayLarge = Space Grotesk + tabular numerals: the hero
                     // readout ticks without horizontal jitter.
-                    style = MaterialTheme.typography.displayLarge.copy(fontSize = 76.sp),
+                    style = MaterialTheme.typography.alarmClock,
                     color = Color.White,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
@@ -325,7 +326,7 @@ private fun DismissButton(onDismiss: () -> Unit) {
     ) {
         Text(
             text = stringResource(R.string.alarm_stop),
-            fontSize = 20.sp,
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
     }

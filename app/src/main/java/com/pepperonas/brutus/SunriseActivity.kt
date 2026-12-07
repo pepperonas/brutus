@@ -3,6 +3,7 @@
 package com.pepperonas.brutus
 
 import android.app.KeyguardManager
+import com.pepperonas.brutus.ui.theme.sunriseClock
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -222,7 +223,7 @@ private fun SunriseScreen(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text = stringResource(R.string.sunrise_title),
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 6.sp,
                     color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.7f + 0.3f * warmth)
@@ -232,10 +233,7 @@ private fun SunriseScreen(
                     text = formatNow(nowMillis),
                     // Calm hero: light weight stays (gentle pre-alarm, not the
                     // ring screen), but tabular numerals stop the tick-jitter.
-                    style = MaterialTheme.typography.displayLarge.copy(
-                        fontSize = 88.sp,
-                        fontWeight = FontWeight.Light,
-                    ),
+                    style = MaterialTheme.typography.sunriseClock,
                     color = Color.White.copy(alpha = 0.6f + 0.4f * warmth)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -276,7 +274,7 @@ private fun SunriseScreen(
                     ) {
                         Text(
                             stringResource(R.string.sunrise_stop_alarm),
-                            fontSize = 17.sp,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -294,7 +292,7 @@ private fun SunriseScreen(
                 ) {
                     Text(
                         stringResource(R.string.sunrise_close),
-                        fontSize = 14.sp,
+                        style = MaterialTheme.typography.labelLarge,
                         textAlign = TextAlign.Center
                     )
                 }

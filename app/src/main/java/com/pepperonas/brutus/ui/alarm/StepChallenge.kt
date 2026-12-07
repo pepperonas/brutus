@@ -1,6 +1,7 @@
 package com.pepperonas.brutus.ui.alarm
 
 import android.Manifest
+import com.pepperonas.brutus.ui.theme.stepCounter
 import android.content.Context
 import android.content.pm.PackageManager
 import android.hardware.Sensor
@@ -157,7 +158,7 @@ fun StepChallenge(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text = "$steps",
-                    style = MaterialTheme.typography.displayLarge.copy(fontSize = 72.sp),
+                    style = MaterialTheme.typography.stepCounter,
                     color = Color.White
                 )
                 Text(
@@ -186,7 +187,7 @@ fun StepChallenge(
                         permissionGranted = true
                     }
                 },
-                shape = RoundedCornerShape(12.dp)
+                shape = MaterialTheme.shapes.small
             ) { Text(stringResource(R.string.step_request_permission)) }
         } else if (steps in 1 until requiredSteps) {
             Text(

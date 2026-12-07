@@ -1,6 +1,7 @@
 package com.pepperonas.brutus.ui.alarm
 
 import android.content.Context
+import com.pepperonas.brutus.ui.theme.shakeCounter
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -149,7 +150,7 @@ fun ShakeChallenge(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text = "$shakeCount",
-                    style = MaterialTheme.typography.displayMedium.copy(fontSize = 64.sp),
+                    style = MaterialTheme.typography.shakeCounter,
                     color = Color.White,
                     modifier = Modifier.graphicsLayer {
                         scaleX = pop.value

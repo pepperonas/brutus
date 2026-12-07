@@ -150,3 +150,33 @@ val BrutusTypography = Typography(
         fontFeatureSettings = TABULAR_NUMS,
     ),
 )
+
+// ---- Hero numerals ---------------------------------------------------------------------------
+// The big readouts sit above the M3 scale on purpose (a clock is read across a room). They live
+// here as named roles so no screen invents its own size; `ThemeTokensTest` forbids `fontSize = N.sp`
+// outside ui/theme/. Each keeps the line height of the role it grows from, as before.
+
+/** Sunrise pre-alarm clock: calm, light weight. */
+val Typography.sunriseClock: TextStyle
+    get() = displayLarge.copy(fontSize = 88.sp, fontWeight = FontWeight.Light)
+
+/** The ringing alarm's time. */
+val Typography.alarmClock: TextStyle get() = displayLarge.copy(fontSize = 76.sp)
+
+/** Remaining steps of the step challenge. */
+val Typography.stepCounter: TextStyle get() = displayLarge.copy(fontSize = 72.sp)
+
+/** Remaining shakes of the shake challenge. */
+val Typography.shakeCounter: TextStyle get() = displayMedium.copy(fontSize = 64.sp)
+
+/** Stopwatch readout. */
+val Typography.stopwatchReadout: TextStyle get() = displayLarge.copy(fontSize = 60.sp)
+
+/** Running timer countdown inside the wavy ring. */
+val Typography.timerReadout: TextStyle get() = displayLarge.copy(fontSize = 56.sp)
+
+/** Typeable hours/minutes/seconds fields of the timer setup. */
+val Typography.timerField: TextStyle get() = displayMedium.copy(fontSize = 52.sp)
+
+/** The math challenge's problem. */
+val Typography.mathProblem: TextStyle get() = displaySmall.copy(fontSize = 40.sp)

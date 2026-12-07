@@ -1,6 +1,7 @@
 package com.pepperonas.brutus.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -318,7 +319,7 @@ private fun AddZoneSheet(
                     .fillMaxWidth()
                     .background(
                         MaterialTheme.colorScheme.surfaceContainerHigh,
-                        RoundedCornerShape(28.dp)
+                        CircleShape
                     )
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -332,9 +333,8 @@ private fun AddZoneSheet(
                     value = query,
                     onValueChange = { query = it },
                     singleLine = true,
-                    textStyle = androidx.compose.ui.text.TextStyle(
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = 16.sp
                     ),
                     cursorBrush = androidx.compose.ui.graphics.SolidColor(
                         MaterialTheme.colorScheme.primary
@@ -345,7 +345,7 @@ private fun AddZoneSheet(
                                 Text(
                                     text = stringResource(R.string.world_search_hint),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 16.sp
+                                    style = MaterialTheme.typography.bodyLarge
                                 )
                             }
                             innerTextField()
@@ -379,7 +379,7 @@ private fun AddZoneSheet(
                             if (disabled) {
                                 Text(
                                     text = stringResource(R.string.world_already_added),
-                                    fontSize = 11.sp,
+                                    style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }

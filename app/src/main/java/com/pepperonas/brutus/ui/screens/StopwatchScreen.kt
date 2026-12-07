@@ -3,6 +3,7 @@
 package com.pepperonas.brutus.ui.screens
 
 import android.content.res.Configuration
+import com.pepperonas.brutus.ui.theme.stopwatchReadout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -94,7 +95,7 @@ fun StopwatchScreen(viewModel: StopwatchViewModel = viewModel()) {
             // Space Grotesk + tabular numerals: the centiseconds tick without
             // the whole readout wobbling.
             text = formatStopwatch(elapsed),
-            style = MaterialTheme.typography.displayLarge.copy(fontSize = 60.sp),
+            style = MaterialTheme.typography.stopwatchReadout,
             color = MaterialTheme.colorScheme.onBackground,
         )
 

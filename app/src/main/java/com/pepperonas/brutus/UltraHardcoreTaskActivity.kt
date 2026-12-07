@@ -124,7 +124,7 @@ class UltraHardcoreTaskActivity : ComponentActivity() {
         ) {
             Text(
                 text = stringResource(R.string.uhc_title),
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 4.sp,
                 color = MaterialTheme.colorScheme.error,
@@ -132,7 +132,7 @@ class UltraHardcoreTaskActivity : ComponentActivity() {
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = stringResource(R.string.uhc_stop_realarms),
-                fontSize = 28.sp,
+                style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = Color.White,
                 textAlign = TextAlign.Center
@@ -148,7 +148,7 @@ class UltraHardcoreTaskActivity : ComponentActivity() {
         ) {
             Text(
                 text = stringResource(R.string.uhc_done),
-                fontSize = 36.sp,
+                style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.tertiary
             )
@@ -175,11 +175,11 @@ class UltraHardcoreTaskActivity : ComponentActivity() {
                         containerColor = Color.Transparent,
                         contentColor = Color.White.copy(alpha = 0.55f)
                     ),
-                    shape = RoundedCornerShape(16.dp)
+                    shape = MaterialTheme.shapes.medium
                 ) {
                     Text(
                         text = stringResource(R.string.uhc_later),
-                        fontSize = 14.sp
+                        style = MaterialTheme.typography.labelLarge
                     )
                 }
             } else {
@@ -189,9 +189,9 @@ class UltraHardcoreTaskActivity : ComponentActivity() {
                         .fillMaxWidth()
                         .height(64.dp),
                     // Theme primary IS the brand red on the pinned-dark alarm surfaces.
-                    shape = RoundedCornerShape(16.dp)
+                    shape = MaterialTheme.shapes.medium
                 ) {
-                    Text(stringResource(R.string.action_close), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.action_close), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 }
             }
             Spacer(modifier = Modifier.height(24.dp))

@@ -3,6 +3,7 @@
 package com.pepperonas.brutus.ui.screens
 
 import android.content.res.Configuration
+import com.pepperonas.brutus.ui.theme.timerReadout
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -157,7 +158,7 @@ fun TimerScreen(viewModel: TimerViewModel = viewModel()) {
                     .height(56.dp),
                 shape = MaterialTheme.shapes.large,
             ) {
-                Text(stringResource(R.string.timer_start), fontSize = 18.sp)
+                Text(stringResource(R.string.timer_start), style = MaterialTheme.typography.titleMedium)
             }
             Spacer(modifier = Modifier.height(24.dp))
         } else {
@@ -187,7 +188,7 @@ fun TimerScreen(viewModel: TimerViewModel = viewModel()) {
                         .animateWidth(abortInteraction)
                         .height(64.dp),
                 ) {
-                    Text(stringResource(R.string.timer_abort), fontSize = 16.sp)
+                    Text(stringResource(R.string.timer_abort), style = MaterialTheme.typography.titleMedium)
                 }
                 val (mainLabel, mainAction) = when (state) {
                     TimerState.RUNNING ->
@@ -257,7 +258,7 @@ private fun TimerRing(remainingMs: Long, totalMs: Long, finished: Boolean) {
         )
         Text(
             text = formatCountdown(remainingMs),
-            style = MaterialTheme.typography.displayLarge.copy(fontSize = 56.sp),
+            style = MaterialTheme.typography.timerReadout,
             color = if (finished) MaterialTheme.colorScheme.error
             else MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
@@ -472,5 +473,5 @@ internal fun RollingLabel(text: String) {
                 (androidx.compose.animation.slideOutVertically(spatial) { -it / 2 } + androidx.compose.animation.fadeOut(effects))
         },
         label = "rollingLabel",
-    ) { Text(it, fontSize = 16.sp) }
+    ) { Text(it, style = MaterialTheme.typography.titleMedium) }
 }

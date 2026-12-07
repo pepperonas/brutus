@@ -3,6 +3,7 @@
 package com.pepperonas.brutus.ui.screens
 
 import androidx.compose.animation.animateColorAsState
+import com.pepperonas.brutus.ui.theme.timerField
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -80,8 +81,7 @@ internal fun TimerUnitField(
         label = "timerFieldContainer",
     )
     val content = if (focused) colors.onPrimaryContainer else colors.onSurface
-    val textStyle = MaterialTheme.typography.displayMedium.copy(
-        fontSize = 52.sp,
+    val textStyle = MaterialTheme.typography.timerField.copy(
         color = content,
         textAlign = TextAlign.Center,
     )
