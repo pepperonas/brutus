@@ -110,6 +110,25 @@ object TimerController {
         context.startForegroundService(Intent(context, TimerRingService::class.java))
     }
 
+    /**
+     * The finish tone rang [TimerRingService.RING_LIMIT_MS] without anyone stopping it: end it like
+     * "Stop" and leave a quiet note, so the phone does not ring in an empty kitchen for hours.
+     */
+    fun silenced(context: Context) {
+        if (snapshot(context).phase != Phase.FINISHED) return
+        cancel(context)
+        val minutes = (TimerRingService.RING_LIMIT_MS / 60_000L).toInt()
+        val n = Notification.Builder(context, BrutusApplication.CHANNEL_TIMER)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle(context.getString(R.string.notification_timer_done))
+            .setContentText(context.resources.getQuantityString(R.plurals.notification_timer_silenced, minutes, minutes))
+            .setCategory(Notification.CATEGORY_REMINDER)
+            .setAutoCancel(true)
+            .setContentIntent(openApp(context))
+            .build()
+        context.getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, n)
+    }
+
     fun changes(context: Context): Flow<Int> = callbackFlow {
         val p = prefs(context)
         var n = 0

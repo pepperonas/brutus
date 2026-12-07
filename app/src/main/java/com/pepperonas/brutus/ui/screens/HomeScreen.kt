@@ -24,6 +24,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
@@ -139,7 +140,9 @@ fun HomeScreen(
             startDestination = HomeTab.ALARM.route,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding),
+                .padding(padding)
+                // Screens that pad for the keyboard must not count the navigation bar twice.
+                .consumeWindowInsets(padding),
             enterTransition = {
                 val dir = if (tabIndex(targetState) >= tabIndex(initialState)) 1 else -1
                 if (reducedMotion) fadeIn(effectsSpec) else slideInHorizontally(spatialSpec) { full -> dir * full / 8 } + fadeIn(effectsSpec)

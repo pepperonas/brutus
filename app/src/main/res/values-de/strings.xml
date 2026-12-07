@@ -119,6 +119,8 @@
     <string name="edit_sound">Wecker-Sound</string>
     <string name="edit_sound_hint">%1$s — Tippe zum Vorhören</string>
     <string name="edit_stop_preview">Vorschau stoppen</string>
+    <string name="edit_time_keyboard">Uhrzeit per Tastatur eingeben</string>
+    <string name="edit_time_dial">Uhrzeit am Zifferblatt wählen</string>
     <string name="edit_modes">Weckmodi (kombinierbar)</string>
     <string name="edit_modes_hint">Alle ausgewählten Challenges müssen nacheinander bestanden werden</string>
     <string name="edit_chain_order">Reihenfolge: %1$s</string>
@@ -175,6 +177,10 @@
     <string name="qr_instruction">Scanne deinen Brutus QR-Code</string>
     <string name="qr_wrong">Falscher QR-Code! Scanne den richtigen.</string>
     <string name="qr_permission_required">Kamera-Berechtigung erforderlich</string>
+    <string name="qr_camera_failed">Die Kamera ließ sich nicht starten.</string>
+    <string name="qr_allow_camera">Kamera erlauben</string>
+    <string name="qr_use_math_instead">Stattdessen Rechenaufgaben lösen</string>
+    <string name="edit_qr_camera_needed">Brutus braucht die Kamera, um beim Klingeln deinen QR-Code zu scannen.</string>
     <string name="qr_share_subject">Brutus QR-Code</string>
     <string name="qr_share_text">Mein Brutus QR-Code zum Wecker-Ausschalten.</string>
     <string name="qr_share_chooser">QR-Code teilen</string>
@@ -248,6 +254,11 @@
     <string name="timer_unit_hours">Std.</string>
     <string name="timer_unit_minutes">Min.</string>
     <string name="timer_unit_seconds">Sek.</string>
+    <string name="timer_field_hours">Stunden</string>
+    <string name="timer_field_minutes">Minuten</string>
+    <string name="timer_field_seconds">Sekunden</string>
+    <string name="timer_increase">%1$s erhöhen</string>
+    <string name="timer_decrease">%1$s verringern</string>
     <string name="timer_cancelled">Timer abgebrochen</string>
 
     <!-- ===================== Countdown-Kopfzeile ===================== -->
@@ -445,4 +456,8 @@
     <string name="shortcut_vacation_short">Urlaub</string>
     <string name="shortcut_vacation_long">Wecker für den Urlaub pausieren</string>
     <string name="settings_vacation_picker_none">Tag wählen</string>
+    <plurals name="notification_timer_silenced">
+        <item quantity="one">Hat %1$d Minute unbeantwortet geklingelt und ist verstummt.</item>
+        <item quantity="other">Hat %1$d Minuten unbeantwortet geklingelt und ist verstummt.</item>
+    </plurals>
 </resources>

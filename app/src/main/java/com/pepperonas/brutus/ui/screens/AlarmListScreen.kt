@@ -126,9 +126,7 @@ fun AlarmListScreen(
 
     val context = LocalContext.current
     val previewPlayer = remember { SoundPreviewPlayer(context) }
-    DisposableEffect(Unit) {
-        onDispose { previewPlayer.stop() }
-    }
+    com.pepperonas.brutus.ui.util.StopWhenHidden { previewPlayer.stop() }
     val haptics = rememberBrutusHaptics()
 
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -355,7 +353,7 @@ fun AlarmListScreen(
         AlarmEditDialog(
             existingAlarm = editingAlarm,
             onDismiss = { showDialog = false },
-            onPreviewSound = { snd -> previewPlayer.play(snd) },
+            onPreviewSound = { snd -> previewPlayer.audition(snd) },
             onStopPreview = { previewPlayer.stop() },
             onSave = { result ->
                 // id == 0 means "copy template" — persist as a new alarm.

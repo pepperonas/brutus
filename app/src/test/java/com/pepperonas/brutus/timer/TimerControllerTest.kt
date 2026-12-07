@@ -102,4 +102,32 @@ class TimerControllerTest {
 
         assertEquals(TimerController.Phase.IDLE, TimerController.snapshot(context).phase)
     }
+
+    @Test
+    fun `an unanswered finish tone goes quiet and leaves a dismissible note`() {
+        TimerController.start(context, 1_000L, now = 0L)
+        TimerController.fired(context)
+
+        TimerController.silenced(context)
+
+        assertEquals(TimerController.Phase.IDLE, TimerController.snapshot(context).phase)
+        val n = assertNotNull(shadowOf(nm).getNotification(TimerController.NOTIFICATION_ID))
+        assertTrue(n.flags and android.app.Notification.FLAG_ONGOING_EVENT == 0, "the note must be swipeable")
+        assertTrue(n.flags and android.app.Notification.FLAG_AUTO_CANCEL != 0)
+    }
+
+    @Test
+    fun `giving up does nothing unless the timer is actually ringing`() {
+        TimerController.start(context, 60_000L, now = 0L)
+
+        TimerController.silenced(context)
+
+        assertEquals(TimerController.Phase.RUNNING, TimerController.snapshot(context).phase)
+        assertNotNull(fireAlarm())
+    }
+
+    @Test
+    fun `the ring limit is bounded — long enough to hear, short enough to end`() {
+        assertTrue(TimerRingService.RING_LIMIT_MS in 5 * 60_000L..15 * 60_000L)
+    }
 }

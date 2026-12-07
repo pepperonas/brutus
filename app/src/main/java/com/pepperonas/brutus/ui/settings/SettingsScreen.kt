@@ -56,7 +56,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -249,7 +248,7 @@ private fun SunriseSoundRow() {
     val context = LocalContext.current
     var selected by remember { mutableStateOf(AppSettings.sunriseSound(context)) }
     val preview = remember { SoundPreviewPlayer(context) }
-    DisposableEffect(Unit) { onDispose { preview.stop() } }
+    com.pepperonas.brutus.ui.util.StopWhenHidden { preview.stop() }
     Text(stringResource(R.string.settings_sunrise_sound), style = MaterialTheme.typography.bodyLarge)
     Text(
         stringResource(R.string.settings_sunrise_sound_hint),
@@ -264,7 +263,7 @@ private fun SunriseSoundRow() {
                 onClick = {
                     selected = snd
                     AppSettings.setSunriseSound(context, snd)
-                    preview.play(snd)
+                    preview.audition(snd)
                 },
                 label = { Text(stringResource(snd.labelRes)) },
             )

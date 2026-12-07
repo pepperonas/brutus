@@ -28,7 +28,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -46,6 +46,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -67,6 +70,9 @@ fun TimerScreen(viewModel: TimerViewModel = viewModel()) {
     val state = viewModel.state
     val liveRemaining = viewModel.liveRemaining
     val selectedSound = viewModel.selectedSound
+
+    // The preview player lives in the shared view model; leaving the tab or the app silences it.
+    com.pepperonas.brutus.ui.util.StopWhenHidden { viewModel.player.stop() }
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -95,6 +101,8 @@ fun TimerScreen(viewModel: TimerViewModel = viewModel()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            // Typing a duration brings up the keyboard; the Start button rides above it.
+            .imePadding()
             .padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -297,7 +305,7 @@ private fun TimerSoundPicker(
                 modifier = Modifier.weight(1f)
             )
             TextButton(onClick = onStopPreview) {
-                Text(stringResource(R.string.timer_stop), fontSize = 12.sp)
+                Text(stringResource(R.string.edit_stop_preview))
             }
         }
     }
@@ -310,52 +318,73 @@ private fun TimerConfigurator(
     onMinutes: (Int) -> Unit,
     onSeconds: (Int) -> Unit,
 ) {
+    val focusManager = LocalFocusManager.current
+    val hoursFocus = remember { FocusRequester() }
+    val minutesFocus = remember { FocusRequester() }
+    val secondsFocus = remember { FocusRequester() }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
-        TimeUnitStepper(stringResource(R.string.timer_unit_hours), hours, 0, 23) { onHours(it) }
-        TimeUnitStepper(stringResource(R.string.timer_unit_minutes), minutes, 0, 59) { onMinutes(it) }
-        TimeUnitStepper(stringResource(R.string.timer_unit_seconds), seconds, 0, 59) { onSeconds(it) }
+        TimeUnitStepper(
+            stringResource(R.string.timer_unit_hours), stringResource(R.string.timer_field_hours),
+            hours, 0, 23, onHours, hoursFocus, next = minutesFocus,
+        )
+        TimeUnitStepper(
+            stringResource(R.string.timer_unit_minutes), stringResource(R.string.timer_field_minutes),
+            minutes, 0, 59, onMinutes, minutesFocus, next = secondsFocus,
+        )
+        TimeUnitStepper(
+            stringResource(R.string.timer_unit_seconds), stringResource(R.string.timer_field_seconds),
+            seconds, 0, 59, onSeconds, secondsFocus, next = null,
+            onDone = { focusManager.clearFocus() },
+        )
     }
 }
 
+/** +/- buttons around a typeable field: tap the number to enter it, or step it. */
 @Composable
 private fun TimeUnitStepper(
     label: String,
+    fullName: String,
     value: Int,
     min: Int,
     max: Int,
     onChange: (Int) -> Unit,
+    focusRequester: FocusRequester,
+    next: FocusRequester?,
+    onDone: () -> Unit = {},
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        IconButton(onClick = { if (value + 1 <= max) onChange(value + 1) }) {
-            Icon(
-                Icons.Default.Add,
-                contentDescription = stringResource(R.string.action_more),
-                tint = MaterialTheme.colorScheme.primary
-            )
-        }
-        Box(
-            modifier = Modifier.size(width = 88.dp, height = 72.dp),
-            contentAlignment = Alignment.Center
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FilledTonalIconButton(
+            onClick = { if (value + 1 <= max) onChange(value + 1) },
+            enabled = value < max,
         ) {
-            com.pepperonas.brutus.ui.theme.RollingNumber(value) { v ->
-                Text(
-                    text = "%02d".format(v),
-                    style = MaterialTheme.typography.displayMedium.copy(fontSize = 52.sp),
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-            }
+            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.timer_increase, fullName))
         }
-        IconButton(onClick = { if (value - 1 >= min) onChange(value - 1) }) {
-            Icon(
-                Icons.Default.Remove,
-                contentDescription = stringResource(R.string.action_less),
-                tint = MaterialTheme.colorScheme.primary
-            )
+        TimerUnitField(
+            value = value,
+            max = max,
+            label = fullName,
+            onChange = onChange,
+            focusRequester = focusRequester,
+            next = next,
+            onDone = onDone,
+        )
+        FilledTonalIconButton(
+            onClick = { if (value - 1 >= min) onChange(value - 1) },
+            enabled = value > min,
+        ) {
+            Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.timer_decrease, fullName))
         }
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

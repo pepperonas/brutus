@@ -46,6 +46,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimeInput
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -133,6 +139,14 @@ fun AlarmEditDialog(
     val days = stringArrayResource(R.array.weekday_short)
     val snoozeOptions = listOf(0, 2, 5, 10, 15)
     val qrEnabled = ChallengeFlags.has(challengeFlags, ChallengeFlags.QR)
+    val cameraContext = LocalContext.current
+    fun cameraGranted() = androidx.core.content.ContextCompat.checkSelfPermission(
+        cameraContext, android.Manifest.permission.CAMERA,
+    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    var cameraOk by remember { mutableStateOf(cameraGranted()) }
+    val cameraLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted -> cameraOk = granted }
     val mathEnabled = ChallengeFlags.has(challengeFlags, ChallengeFlags.MATH)
     val shakeEnabled = ChallengeFlags.has(challengeFlags, ChallengeFlags.SHAKE)
 
@@ -227,10 +241,31 @@ fun AlarmEditDialog(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            TimePicker(
-                state = timePickerState,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            )
+            // Material time picker: the dial and the keyboard entry share one state; the icon
+            // button switches between them, as in the system clock's picker.
+            var typeTime by rememberSaveable { mutableStateOf(false) }
+            if (typeTime) {
+                TimeInput(
+                    state = timePickerState,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                )
+            } else {
+                TimePicker(
+                    state = timePickerState,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                )
+            }
+            IconButton(
+                onClick = { typeTime = !typeTime },
+                modifier = Modifier.align(Alignment.Start),
+            ) {
+                Icon(
+                    if (typeTime) Icons.Default.Schedule else Icons.Default.Keyboard,
+                    contentDescription = stringResource(
+                        if (typeTime) R.string.edit_time_dial else R.string.edit_time_keyboard
+                    ),
+                )
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -341,7 +376,19 @@ fun AlarmEditDialog(
                 }
                 ChallengeChip(stringResource(R.string.challenge_qr), Icons.Default.QrCodeScanner, challengeFlags, ChallengeFlags.QR) {
                     challengeFlags = challengeFlags xor ChallengeFlags.QR
+                    // Ask now, not at 6 a.m. with the alarm blaring and no way back.
+                    if (ChallengeFlags.has(challengeFlags, ChallengeFlags.QR) && !cameraGranted()) {
+                        cameraLauncher.launch(android.Manifest.permission.CAMERA)
+                    }
                 }
+            }
+            if (qrEnabled && !cameraOk) {
+                Text(
+                    stringResource(R.string.edit_qr_camera_needed),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
             }
             // The "chain": combined challenges run strictly in this order.
             val chainCtx = LocalContext.current

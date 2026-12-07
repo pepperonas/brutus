@@ -18,7 +18,7 @@
 
 <!-- BADGES:BIG — version, unit tests and lines of code; ReadmeSyncTest keeps them true. -->
 [![version](https://img.shields.io/badge/version-2.6.0-E53935?style=for-the-badge&logo=android&logoColor=white)](https://github.com/pepperonas/brutus/releases/latest)
-[![unit tests](https://img.shields.io/badge/unit%20tests-427-2E9E5B?style=for-the-badge&logo=junit5&logoColor=white)](#tests-and-ci)
+[![unit tests](https://img.shields.io/badge/unit%20tests-442-2E9E5B?style=for-the-badge&logo=junit5&logoColor=white)](#tests-and-ci)
 [![lines of code](https://img.shields.io/badge/lines%20of%20code-12.7k-4B6BDF?style=for-the-badge&logo=kotlin&logoColor=white)](app/src/main/java/com/pepperonas/brutus)
 [![test code](https://img.shields.io/badge/test%20code-6.6k-2E9E5B?style=for-the-badge&logo=kotlin&logoColor=white)](app/src/test/java/com/pepperonas/brutus)
 [![sounds](https://img.shields.io/badge/sounds-25-FF5252?style=for-the-badge&logo=audiomack&logoColor=white)](https://brutus.celox.io/#sounds)
@@ -396,7 +396,7 @@ When enabled per alarm:
 1. **Ultra Hardcore implies Hardcore.** The volume lock + volume-key consumption apply automatically while either the main alarm or a follow-up is ringing.
 2. **As soon as you dismiss the main alarm, Brutus schedules two follow-up alarms** via `AlarmManager.setAlarmClock()` — one at **+10 minutes** from dismiss, another at **+15 minutes**. Both run the same challenge chain, the same sound, and the same Hardcore guard.
 3. **A persistent reminder notification** is posted from a dedicated `IMPORTANCE_HIGH` / bypass-DND channel. Title: _"Ultra Hardcore active"_. It has a `Solve task` action — tapping it opens the **anti-snooze task**.
-4. **The anti-snooze task** is a step-counter challenge: walk **30 steps** (configurable per install) with the phone in your hand or pocket. Uses `Sensor.TYPE_STEP_COUNTER` when available, falls back to `TYPE_STEP_DETECTOR`, and finally to an accelerometer impulse heuristic on older hardware that lacks a pedometer.
+4. **The anti-snooze task** is a step-counter challenge: walk **30 steps** with the phone in your hand or pocket. Uses `Sensor.TYPE_STEP_COUNTER` when available, falls back to `TYPE_STEP_DETECTOR`, and finally to an accelerometer impulse heuristic on older hardware that lacks a pedometer.
 5. **Completing the task cancels both pending follow-ups** and clears the reminder notification. Cancelling _without_ completing it leaves both follow-ups armed — Brutus will ring again.
 6. **Reboot survives.** Pending follow-ups are mirrored to `SharedPreferences` (`UltraHardcoreStore`). After `BOOT_COMPLETED`, any follow-up whose trigger time is still in the future is re-registered with `AlarmManager`; expired ones are cleaned out.
 
@@ -481,7 +481,7 @@ Snoozing is available during every phase of the alarm (including while a challen
 
 ### Test mode
 
-Every edit dialog has a **Test wake modes now** button. It opens the full alarm screen with your chosen sound and challenge chain — but without registering a real alarm, without max-volume override, and without lock-screen flags. Finish the test or just back out. Useful for:
+Every edit dialog has a **Test wake modes now** button. It opens the full alarm screen with your chosen sound and challenge chain — but without registering a real alarm, without forcing the alarm volume to maximum (a Hardcore alarm's test does hold it at maximum, as the real one would), and without lock-screen flags. Finish the test, back out, or leave the app — a test that is no longer on screen ends. Useful for:
 
 - Checking how many math problems actually feels right
 - Calibrating shake threshold to your phone's accelerometer
@@ -502,9 +502,9 @@ Since **v1.8.0** the stopwatch (and the timer) keep their entire state — inclu
 
 ### Timer
 
-HMS picker (hours 0–23, minutes 0–59, seconds 0–59) with up/down steppers on each column. Quick-preset row for common durations (1m, 3m, 5m, 10m, 15m, 30m). A **gentle-sound picker** (added in v1.5.0) below the presets lets you pick the finish tone — defaults to **Wind chimes**, choice persists across launches via `TimerSoundStore`. Tapping a chip previews the sound; **Stop** halts the preview.
+HMS picker (hours 0–23, minutes 0–59, seconds 0–59) with up/down steppers on each column; tap a number to type it on the number keyboard (two digits jump to the next field). Quick-preset row for common durations (1m, 3m, 5m, 10m, 15m, 30m). A **gentle-sound picker** (added in v1.5.0) below the presets lets you pick the finish tone — defaults to **Wind chimes**, choice persists across launches via `TimerSoundStore`. Tapping a chip previews the sound for up to 8 seconds; **Stop preview** halts it earlier.
 
-During the countdown the screen switches to a large 56 sp readout in a continuously draining wavy ring and a button group (**Abort / Pause-Resume**). When the timer expires the chosen synthesized sound (or the system ringtone if **System alarm** is picked) plays in a loop with `USAGE_ALARM` audio attributes until **Stop** is pressed — behavior mirrors a classic kitchen timer rather than a brutal wake mode.
+During the countdown the screen switches to a large 56 sp readout in a continuously draining wavy ring and a button group (**Abort / Pause-Resume**). When the timer expires the chosen synthesized sound (or the system ringtone if **System alarm** is picked) plays in a loop with `USAGE_ALARM` audio attributes until **Stop** is pressed (in the app, on the notification, or with a volume key while the app is open) — behavior mirrors a classic kitchen timer rather than a brutal wake mode. Nobody there: after 10 minutes it goes quiet and leaves a note.
 
 Since **v2.4.0 the timer is a real alarm**: its state is persisted (`timer/TimerController`), AlarmManager wakes the phone at the end and a foreground service rings — also when the app was left with Back or its process was killed (before, it silently ended). A notification shows the countdown with Pause/Resume/Abort; the ringing one has **Stop**. Verified on an emulator: timer started, app left, process killed, it rang on time.
 
@@ -979,7 +979,7 @@ app/src/main/res/
 
 ## Tests and CI
 
-427 JVM unit tests guard the parts where a bug means someone oversleeps: what actually lands in
+442 JVM unit tests guard the parts where a bug means someone oversleeps: what actually lands in
 `AlarmManager`, the alarm-time arithmetic, persistence, the completeness of both translations, and
 every string the user reads on a clock face. There are no instrumented tests — the whole suite runs
 on the JVM in seconds.
@@ -991,6 +991,7 @@ on the JVM in seconds.
 | `backup/AlarmBackupTest` | 8 | the export file: every alarm field round-trips (and a new `AlarmEntity` field without export fails), missing fields take defaults, values clamped, retired sounds mapped, impossible times dropped and counted, non-backups refused, no duplicates on re-import (Robolectric for org.json) |
 | `util/VacationTest` | 8 | vacation mode in the next-trigger arithmetic: first occurrence on the day back for repeating and one-shot alarms, an alarm exactly at the end rings, an expired pause changes nothing; the picker's UTC day ↔ local day across DST and west of UTC |
 | `backup/BackupManagerTest` | 6 | an export brought to an empty phone restores alarms, QR code and settings and arms them; re-import adds nothing; foreign settings and QR codes are ignored; a system restore re-arms without opening the app (Robolectric) |
+| `util/SoundPreviewPlayerTest` | 5 | auditioning a sound ends by itself after 8 s, a ringing play does not, a new audition restarts the countdown, Stop and Silent |
 | `tile/VacationModeTest` | 5 | pausing re-arms AlarmManager for the day back and the missed-alarm bookkeeping follows, resuming restores the normal time, every launcher shortcut carries a request MainActivity understands, the tile is declared correctly (Robolectric) |
 | `backup/BackupRulesTest` | 4 | cloud backup, device transfer and the pre-Android-12 rules agree, moment-bound state stays on the phone, every preference file is sorted into kept or excluded |
 | `scheduler/AlarmSchedulerTest` | 28 | the registrations that actually reach `AlarmManager`: trigger on the configured wall-clock time, passed times roll to tomorrow, weekday matching, sunrise exactly 10 min ahead (and skipped when it would be in the past), `setExactAndAllowWhileIdle` against Doze, the v1.8.0 stale-sunrise fix, snooze intervals, and the request-code carve-out that keeps main / sunrise / two follow-ups from overwriting each other (Robolectric) |
@@ -1006,9 +1007,10 @@ on the JVM in seconds.
 | `update/UpdateCheckerTest` | 10 | the opt-in update check end to end with a fake source: off means **no request at all**, one notification per version, never for the installed or an older one, the tap opens the download page, the banner follows the switch (Robolectric) |
 | `update/ReleaseSourceTest` | 9 | reading the version from the product page's `latest.json` and GitHub's release, garbage never throws, GitHub only asked when the page fails |
 | `update/AppVersionTest` | 8 | release tags vs. the installed version: `2.10.0 > 2.9.1`, `v`-prefix and `-beta` suffix, garbage is never "newer" |
+| `ui/screens/TimerInputTest` | 7 | the timer's typed hour/minute/second fields: digits only, a third digit overwrites, values clamp to the unit's maximum |
 | `update/UpdateCheckStoreTest` | 2 | every change reaches the screen (a constant emission is swallowed by `collectAsState`), switching off forgets the finding |
 | `scheduler/AlarmNotificationsTest` | 12 | snooze countdown (and "Cancel snooze" only for normal alarms), heads-up armed the configured lead before the alarm, "Dismiss early" skips one occurrence and survives a reboot, never for a Hardcore alarm without its challenge, missed-alarm notice once — not for an alarm ringing right now |
-| `timer/TimerControllerTest` | 6 | the timer as a real alarm: elapsed-time wake-up at the end, persisted state, pause/resume re-arm, rings exactly once, a timer from before a reboot reads as idle |
+| `timer/TimerControllerTest` | 9 | the timer as a real alarm: elapsed-time wake-up at the end, persisted state, pause/resume re-arm, rings exactly once, goes quiet after its ring limit with a dismissible note, a timer from before a reboot reads as idle |
 | `ui/settings/AboutLinksTest` | 5 | the About links, PayPal recipient/currency/note, the licence named in-app is the repo's, the bundled font licence equals `THIRD_PARTY_LICENSES` |
 | `ui/settings/ThemeModeTest` | 3 | System/Light/Dark round-trips; stored names are a persisted contract |
 | `ui/alarm/SnoozeGestureTest` | 3 | the 85 % point of no return is position-only |
@@ -1043,7 +1045,7 @@ on the JVM in seconds.
 | `scheduler/AlarmSchedulerConstantsTest` | 4 | Ultra Hardcore offsets, sunrise lead time, intent-extra uniqueness |
 
 ```bash
-./gradlew :app:testDebugUnitTest          # all 427
+./gradlew :app:testDebugUnitTest          # all 442
 ./gradlew :app:testDebugUnitTest --tests '*NextAlarmCalculatorTest'
 # HTML report: app/build/reports/tests/testDebugUnitTest/index.html
 ```
@@ -1088,7 +1090,8 @@ app/src/test/java/com/pepperonas/brutus/
 │   └── AlarmServiceUltraHardcoreTest.kt 5 — snooze ≠ dismiss, volume restored after a mid-ring kill
 ├── ui/
 │   ├── alarm/MathProblemTest.kt        8 — answer/display, per-difficulty range + sign invariants (500 samples)
-│   └── screens/ClockFormattingTest.kt 14 — stopwatch/timer readouts, hour column, constant string width
+│   ├── screens/ClockFormattingTest.kt 14 — stopwatch/timer readouts, hour column, constant string width
+│   └── screens/TimerInputTest.kt     7 — typed timer fields: digits only, overwrite, clamping
 ├── update/
 │   ├── AppVersionTest.kt               8 — tag vs. installed version, v-prefix, suffixes, garbage
 │   ├── ReleaseSourceTest.kt            9 — latest.json + GitHub release parsing, fallback order

@@ -97,7 +97,7 @@ class TimerViewModel @JvmOverloads constructor(
         player.stop()
         selectedSound = sound
         TimerSoundStore.set(getApplication(), sound)
-        if (sound != AlarmSound.SILENT) player.play(sound)
+        player.audition(sound)
     }
 
     fun start() {

@@ -97,6 +97,12 @@ class TestAlarmActivity : ComponentActivity() {
         return super.dispatchKeyEvent(event)
     }
 
+    /** A test that is no longer on screen (Home, screen off) ends — its tone must not ring on unseen. */
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) finish()
+    }
+
     override fun onDestroy() {
         soundPlayer?.stop()
         soundPlayer = null

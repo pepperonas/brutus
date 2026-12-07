@@ -6,7 +6,9 @@ import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.os.PowerManager
 import com.pepperonas.brutus.BrutusApplication
 import com.pepperonas.brutus.R
@@ -14,13 +16,16 @@ import com.pepperonas.brutus.util.SoundPreviewPlayer
 import com.pepperonas.brutus.util.TimerSoundStore
 
 /**
- * Rings the finished timer until "Stop" — in the app or on the notification — like a kitchen
- * timer, not like a Brutus alarm: the chosen gentle tone, no volume lock, no challenge.
+ * Rings the finished timer until "Stop" — in the app, on the notification or with a volume key
+ * while the app is open — like a kitchen timer, not like a Brutus alarm: the chosen gentle tone,
+ * no volume lock, no challenge. Nobody there: it goes quiet after [RING_LIMIT_MS].
  */
 class TimerRingService : Service() {
 
     private var player: SoundPreviewPlayer? = null
     private var wakeLock: PowerManager.WakeLock? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private val giveUp = Runnable { TimerController.silenced(applicationContext) }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -47,17 +52,24 @@ class TimerRingService : Service() {
         if (player == null) {
             wakeLock = getSystemService(PowerManager::class.java)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "brutus:timer")
-                .apply { acquire(10 * 60 * 1000L) }
+                .apply { acquire(RING_LIMIT_MS + 60_000L) }
             player = SoundPreviewPlayer(this).also { it.play(TimerSoundStore.get(this)) }
+            handler.postDelayed(giveUp, RING_LIMIT_MS)
         }
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
+        handler.removeCallbacks(giveUp)
         player?.stop()
         player = null
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
         super.onDestroy()
+    }
+
+    companion object {
+        /** How long an unanswered finish tone rings before it gives up. */
+        const val RING_LIMIT_MS = 10 * 60 * 1000L
     }
 }

@@ -119,6 +119,8 @@
     <string name="edit_sound">Alarm sound</string>
     <string name="edit_sound_hint">%1$s — tap to preview</string>
     <string name="edit_stop_preview">Stop preview</string>
+    <string name="edit_time_keyboard">Enter time with keyboard</string>
+    <string name="edit_time_dial">Pick time on the dial</string>
     <string name="edit_modes">Wake modes (combinable)</string>
     <string name="edit_modes_hint">Every selected challenge has to be completed, one after the other</string>
     <string name="edit_chain_order">Order: %1$s</string>
@@ -175,6 +177,10 @@
     <string name="qr_instruction">Scan your Brutus QR code</string>
     <string name="qr_wrong">Wrong QR code! Scan the right one.</string>
     <string name="qr_permission_required">Camera permission required</string>
+    <string name="qr_camera_failed">The camera could not be started.</string>
+    <string name="qr_allow_camera">Allow camera</string>
+    <string name="qr_use_math_instead">Solve math problems instead</string>
+    <string name="edit_qr_camera_needed">Brutus needs the camera to scan your QR code when the alarm rings.</string>
     <string name="qr_share_subject">Brutus QR code</string>
     <string name="qr_share_text">My Brutus QR code for switching the alarm off.</string>
     <string name="qr_share_chooser">Share QR code</string>
@@ -248,6 +254,11 @@
     <string name="timer_unit_hours">Hrs</string>
     <string name="timer_unit_minutes">Min</string>
     <string name="timer_unit_seconds">Sec</string>
+    <string name="timer_field_hours">Hours</string>
+    <string name="timer_field_minutes">Minutes</string>
+    <string name="timer_field_seconds">Seconds</string>
+    <string name="timer_increase">Increase %1$s</string>
+    <string name="timer_decrease">Decrease %1$s</string>
     <string name="timer_cancelled">Timer cancelled</string>
 
     <!-- ===================== Countdown header ===================== -->
@@ -445,4 +456,8 @@
     <string name="shortcut_vacation_short">Vacation</string>
     <string name="shortcut_vacation_long">Pause alarms for a vacation</string>
     <string name="settings_vacation_picker_none">Pick a day</string>
+    <plurals name="notification_timer_silenced">
+        <item quantity="one">Rang for %1$d minute without an answer and went quiet.</item>
+        <item quantity="other">Rang for %1$d minutes without an answer and went quiet.</item>
+    </plurals>
 </resources>

@@ -50,7 +50,12 @@ import androidx.compose.ui.res.stringResource
 import com.pepperonas.brutus.R
 
 @Composable
-fun QrChallenge(expectedQrData: String, onComplete: () -> Unit) {
+fun QrChallenge(
+    expectedQrData: String,
+    onComplete: () -> Unit,
+    /** No camera (permission denied, camera failed): the alarm swaps in math instead of trapping the user. */
+    onUseMathInstead: () -> Unit,
+) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var hasCameraPermission by remember {
@@ -60,6 +65,7 @@ fun QrChallenge(expectedQrData: String, onComplete: () -> Unit) {
         )
     }
     var scannedWrong by remember { mutableStateOf(false) }
+    var cameraFailed by remember { mutableStateOf(false) }
     // Until the camera delivers frames the preview is black; the expressive loading indicator
     // says "starting the camera" instead of looking broken.
     var streaming by remember { mutableStateOf(false) }
@@ -121,7 +127,7 @@ fun QrChallenge(expectedQrData: String, onComplete: () -> Unit) {
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        if (hasCameraPermission) {
+        if (hasCameraPermission && !cameraFailed) {
             // Target frame: expressive squircle, wrong scans flash the border
             // toward error before it settles back.
             val borderColor by androidx.compose.animation.animateColorAsState(
@@ -198,6 +204,7 @@ fun QrChallenge(expectedQrData: String, onComplete: () -> Unit) {
                                 )
                             } catch (e: Exception) {
                                 Log.e("QrChallenge", "Camera bind failed", e)
+                                cameraFailed = true
                             }
                         }, ContextCompat.getMainExecutor(ctx))
 
@@ -222,17 +229,35 @@ fun QrChallenge(expectedQrData: String, onComplete: () -> Unit) {
                 )
             }
         } else {
-            Box(
+            // Without a camera the alarm must still be solvable: the user may grant the permission
+            // now, or solve math problems in the QR code's place. Back is blocked while ringing, so a
+            // bare message here would leave only force-stopping the app.
+            Column(
                 modifier = Modifier
-                    .size(280.dp)
-                    .background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(28.dp)),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .background(Color.White.copy(alpha = 0.08f), MaterialTheme.shapes.extraLarge)
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.qr_permission_required),
+                    text = stringResource(
+                        if (cameraFailed) R.string.qr_camera_failed else R.string.qr_permission_required
+                    ),
                     color = Color.White,
-                    style = MaterialTheme.typography.bodyLarge
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 )
+                if (!cameraFailed) {
+                    androidx.compose.material3.Button(
+                        onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(R.string.qr_allow_camera)) }
+                }
+                androidx.compose.material3.FilledTonalButton(
+                    onClick = onUseMathInstead,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(R.string.qr_use_math_instead)) }
             }
         }
     }

@@ -89,6 +89,8 @@ fun AlarmScreen(
     }
     // Saveable: rotating or folding the phone must not restart the math problems.
     var currentIndex by rememberSaveable { mutableIntStateOf(0) }
+    // QR step swapped for math because there is no camera (denied or broken).
+    var qrAsMath by rememberSaveable { mutableStateOf(false) }
     val allDone = currentIndex >= active.size
     val haptics = rememberBrutusHaptics()
 
@@ -242,10 +244,19 @@ fun AlarmScreen(
                             sensitivity = shakeSensitivity,
                             onComplete = { currentIndex++ }
                         )
-                        ChallengeFlags.QR -> QrChallenge(
-                            expectedQrData = qrCodeData,
-                            onComplete = { currentIndex++ }
-                        )
+                        ChallengeFlags.QR -> if (qrAsMath) {
+                            MathChallenge(
+                                totalRequired = mathProblemCount,
+                                difficulty = mathDifficulty,
+                                onComplete = { currentIndex++ }
+                            )
+                        } else {
+                            QrChallenge(
+                                expectedQrData = qrCodeData,
+                                onComplete = { currentIndex++ },
+                                onUseMathInstead = { qrAsMath = true },
+                            )
+                        }
                     }
                 } else {
                     Column(

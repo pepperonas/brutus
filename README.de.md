@@ -18,7 +18,7 @@
 
 <!-- BADGES:BIG — version, unit tests and lines of code; ReadmeSyncTest keeps them true. -->
 [![version](https://img.shields.io/badge/version-2.6.0-E53935?style=for-the-badge&logo=android&logoColor=white)](https://github.com/pepperonas/brutus/releases/latest)
-[![unit tests](https://img.shields.io/badge/unit%20tests-427-2E9E5B?style=for-the-badge&logo=junit5&logoColor=white)](#tests-und-ci)
+[![unit tests](https://img.shields.io/badge/unit%20tests-442-2E9E5B?style=for-the-badge&logo=junit5&logoColor=white)](#tests-und-ci)
 [![lines of code](https://img.shields.io/badge/lines%20of%20code-12.7k-4B6BDF?style=for-the-badge&logo=kotlin&logoColor=white)](app/src/main/java/com/pepperonas/brutus)
 [![test code](https://img.shields.io/badge/test%20code-6.6k-2E9E5B?style=for-the-badge&logo=kotlin&logoColor=white)](app/src/test/java/com/pepperonas/brutus)
 [![sounds](https://img.shields.io/badge/sounds-25-FF5252?style=for-the-badge&logo=audiomack&logoColor=white)](https://brutus.celox.io/#sounds)
@@ -397,7 +397,7 @@ Pro Wecker aktivierbar:
 1. **Ultra Hardcore impliziert Hardcore.** Lautstärkesperre und Tastenblockade gelten automatisch, solange der Hauptalarm oder ein Re-Alarm klingelt.
 2. **Sobald du den Hauptalarm verwirfst, plant Brutus zwei Re-Alarme** über `AlarmManager.setAlarmClock()` — einen **+10 Minuten** nach dem Dismiss, einen weiteren **+15 Minuten**. Beide laufen mit derselben Aufgabenkette, demselben Sound und demselben Hardcore-Schutz.
 3. **Eine dauerhafte Erinnerungs-Notification** kommt aus einem eigenen `IMPORTANCE_HIGH`-Kanal mit DND-Bypass. Titel: _„Ultra Hardcore aktiv"_. Sie hat eine Aktion `Aufgabe lösen` — ein Tipp darauf öffnet die **Anti-Schlummer-Aufgabe**.
-4. **Die Anti-Schlummer-Aufgabe** ist eine Schrittzähler-Challenge: **30 Schritte** laufen (pro Installation konfigurierbar), das Handy in der Hand oder Tasche. Nutzt `Sensor.TYPE_STEP_COUNTER`, fällt auf `TYPE_STEP_DETECTOR` zurück und zuletzt auf eine Beschleunigungs-Heuristik für ältere Hardware ohne Schrittzähler.
+4. **Die Anti-Schlummer-Aufgabe** ist eine Schrittzähler-Challenge: **30 Schritte** laufen, das Handy in der Hand oder Tasche. Nutzt `Sensor.TYPE_STEP_COUNTER`, fällt auf `TYPE_STEP_DETECTOR` zurück und zuletzt auf eine Beschleunigungs-Heuristik für ältere Hardware ohne Schrittzähler.
 5. **Das Lösen der Aufgabe bricht beide Re-Alarme ab** und räumt die Notification weg. Abbrechen _ohne_ Lösen lässt beide scharf — Brutus klingelt wieder.
 6. **Reboot-fest.** Ausstehende Re-Alarme werden in `SharedPreferences` gespiegelt (`UltraHardcoreStore`). Nach `BOOT_COMPLETED` wird jeder Re-Alarm, dessen Zeit noch in der Zukunft liegt, neu bei `AlarmManager` registriert; abgelaufene werden aufgeräumt.
 
@@ -482,7 +482,7 @@ Snoozen geht in jeder Phase des Alarms (auch während einer laufenden Aufgabe) �
 
 ### Testmodus
 
-Jeder Bearbeiten-Dialog hat einen Knopf **Weckmodi jetzt testen**. Er öffnet den vollen Alarmbildschirm mit deinem Sound und deiner Aufgabenkette — aber ohne echten Wecker zu registrieren, ohne Maximallautstärke und ohne Sperrbildschirm-Flags. Test zu Ende führen oder einfach zurück. Nützlich für:
+Jeder Bearbeiten-Dialog hat einen Knopf **Weckmodi jetzt testen**. Er öffnet den vollen Alarmbildschirm mit deinem Sound und deiner Aufgabenkette — aber ohne echten Wecker zu registrieren, ohne die Weckerlautstärke auf Maximum zu zwingen (der Test eines Hardcore-Weckers hält sie wie der echte auf Maximum) und ohne Sperrbildschirm-Flags. Test zu Ende führen, zurück oder die App verlassen — ein Test, der nicht mehr zu sehen ist, endet. Nützlich für:
 
 - Prüfen, wie viele Mathe-Aufgaben sich richtig anfühlen
 - Die Schüttel-Schwelle auf den Beschleunigungssensor deines Handys kalibrieren
@@ -503,9 +503,9 @@ Seit **v1.8.0** halten Stoppuhr und Timer ihren gesamten Zustand — laufende Me
 
 ### Timer
 
-HMS-Picker (Stunden 0–23, Minuten 0–59, Sekunden 0–59) mit Auf-/Ab-Steppern je Spalte. Schnellwahl-Reihe für gängige Dauern (1m, 3m, 5m, 10m, 15m, 30m). Ein **Wähler für sanfte Sounds** (seit v1.5.0) unter der Schnellwahl bestimmt den Endton — Standard **Windspiel**, die Wahl überlebt Neustarts über `TimerSoundStore`. Ein Tipp auf einen Chip spielt den Ton probeweise; **Stopp** beendet die Vorschau.
+HMS-Picker (Stunden 0–23, Minuten 0–59, Sekunden 0–59) mit Auf-/Ab-Steppern je Spalte; ein Tipp auf die Zahl öffnet die Zifferntastatur (zwei Ziffern springen ins nächste Feld). Schnellwahl-Reihe für gängige Dauern (1m, 3m, 5m, 10m, 15m, 30m). Ein **Wähler für sanfte Sounds** (seit v1.5.0) unter der Schnellwahl bestimmt den Endton — Standard **Windspiel**, die Wahl überlebt Neustarts über `TimerSoundStore`. Ein Tipp auf einen Chip spielt den Ton bis zu 8 Sekunden probeweise; **Vorschau stoppen** beendet ihn früher.
 
-Während des Countdowns wechselt der Bildschirm auf eine große 56-sp-Anzeige in einem fließend leerlaufenden, welligen Ring und eine Knopfgruppe (**Abbruch / Pause-Weiter**). Läuft der Timer ab, spielt der gewählte synthetisierte Sound (oder der System-Klingelton bei **System-Alarm**) in Schleife mit `USAGE_ALARM`-Attributen, bis **Stopp** gedrückt wird — Verhalten wie eine klassische Küchenuhr, nicht wie ein brutaler Weckmodus.
+Während des Countdowns wechselt der Bildschirm auf eine große 56-sp-Anzeige in einem fließend leerlaufenden, welligen Ring und eine Knopfgruppe (**Abbruch / Pause-Weiter**). Läuft der Timer ab, spielt der gewählte synthetisierte Sound (oder der System-Klingelton bei **System-Alarm**) in Schleife mit `USAGE_ALARM`-Attributen, bis **Stopp** gedrückt wird (in der App, in der Benachrichtigung oder per Lautstärketaste, solange die App offen ist) — Verhalten wie eine klassische Küchenuhr, nicht wie ein brutaler Weckmodus. Ist niemand da, verstummt er nach 10 Minuten und hinterlässt einen Hinweis.
 
 Seit **v2.4.0 ist der Timer ein echter Wecker**: sein Zustand wird gespeichert (`timer/TimerController`), AlarmManager weckt das Handy am Ende, und ein Vordergrund-Service klingelt — auch wenn die App mit Zurück verlassen oder ihr Prozess beendet wurde (vorher endete er dann stillschweigend). Eine Benachrichtigung zeigt den Countdown mit Pause/Weiter/Abbruch; die klingelnde hat **Stopp**. Auf dem Emulator geprüft: Timer gestartet, App verlassen, Prozess beendet, er klingelte pünktlich.
 
@@ -958,7 +958,7 @@ app/src/main/res/
 
 ## Tests und CI
 
-427 JVM-Unit-Tests sichern die Stellen, an denen ein Fehler bedeutet, dass jemand verschläft: was tatsächlich im `AlarmManager` landet, die Weckzeit-Arithmetik, die Persistenz, die Vollständigkeit beider Übersetzungen und jeden String, den der Nutzer auf einem Ziffernblatt liest. Es gibt keine Instrumentierungstests — die gesamte Suite läuft in Sekunden auf der JVM.
+442 JVM-Unit-Tests sichern die Stellen, an denen ein Fehler bedeutet, dass jemand verschläft: was tatsächlich im `AlarmManager` landet, die Weckzeit-Arithmetik, die Persistenz, die Vollständigkeit beider Übersetzungen und jeden String, den der Nutzer auf einem Ziffernblatt liest. Es gibt keine Instrumentierungstests — die gesamte Suite läuft in Sekunden auf der JVM.
 
 | Suite | Tests | Was sie festnagelt |
 |-------|-------|--------------------|
@@ -967,6 +967,7 @@ app/src/main/res/
 | `backup/AlarmBackupTest` | 8 | die Exportdatei: jedes Weckerfeld übersteht den Roundtrip (ein neues `AlarmEntity`-Feld ohne Export fällt auf), fehlende Felder nehmen Standards, Werte begrenzt, entfernte Töne gemappt, unmögliche Zeiten verworfen und gezählt, Fremddateien abgewiesen, kein Doppeln beim erneuten Import (Robolectric für org.json) |
 | `util/VacationTest` | 8 | Urlaubsmodus in der Auslöse-Arithmetik: erste Auslösung am Tag danach für wiederholte und einmalige Wecker, ein Wecker genau am Ende klingelt, eine abgelaufene Pause ändert nichts; UTC-Tag der Datumsauswahl ↔ lokaler Tag über die Zeitumstellung und westlich von UTC |
 | `backup/BackupManagerTest` | 6 | ein Export auf einem leeren Handy stellt Wecker, QR-Code und Einstellungen wieder her und stellt sie scharf; erneuter Import fügt nichts hinzu; fremde Einstellungen und QR-Codes werden ignoriert; eine System-Wiederherstellung stellt scharf, ohne die App zu öffnen (Robolectric) |
+| `util/SoundPreviewPlayerTest` | 5 | Vorhören endet nach 8 s von selbst, echtes Klingeln nicht, ein neues Vorhören startet den Countdown neu, Stopp und Stille |
 | `tile/VacationModeTest` | 5 | Pausieren stellt den AlarmManager auf den Tag danach, die Verpasst-Buchführung folgt, Fortsetzen bringt die normale Zeit zurück, jedes Launcher-Shortcut trägt eine Anfrage, die MainActivity versteht, die Kachel ist korrekt deklariert (Robolectric) |
 | `backup/BackupRulesTest` | 4 | Cloud-Sicherung, Geräteumzug und die Regeln vor Android 12 stimmen überein, momentgebundener Zustand bleibt auf dem Handy, jede Preference-Datei ist bewusst einsortiert |
 | `scheduler/AlarmSchedulerTest` | 28 | die Registrierungen, die wirklich beim `AlarmManager` ankommen: Auslösung auf der eingestellten Wanduhrzeit, verstrichene Zeiten rutschen auf morgen, Wochentags-Treffer, Sunrise exakt 10 min davor (und übersprungen, wenn er in der Vergangenheit läge), `setExactAndAllowWhileIdle` gegen Doze, der Stale-Sunrise-Fix aus v1.8.0, Snooze-Intervalle und die Request-Code-Trennung, die Haupt-/Sunrise-/zwei Re-Alarm-Registrierungen davor bewahrt, sich gegenseitig zu überschreiben (Robolectric) |
@@ -982,9 +983,10 @@ app/src/main/res/
 | `update/UpdateCheckerTest` | 10 | die optionale Update-Prüfung komplett mit Fake-Quelle: aus heißt **gar keine Anfrage**, eine Benachrichtigung pro Version, nie für die installierte oder eine ältere, Tippen öffnet die Download-Seite, der Banner folgt dem Schalter (Robolectric) |
 | `update/ReleaseSourceTest` | 9 | Version aus `latest.json` der Produktseite und aus GitHubs Release lesen, Müll wirft nie, GitHub nur, wenn die Seite scheitert |
 | `update/AppVersionTest` | 8 | Release-Tags gegen die installierte Version: `2.10.0 > 2.9.1`, `v`-Präfix und `-beta`-Suffix, Müll ist nie „neuer“ |
+| `ui/screens/TimerInputTest` | 7 | die tippbaren Stunden-/Minuten-/Sekundenfelder des Timers: nur Ziffern, eine dritte Ziffer überschreibt, Werte werden auf das Maximum der Einheit begrenzt |
 | `update/UpdateCheckStoreTest` | 2 | jede Änderung erreicht den Bildschirm (ein konstanter Wert wird von `collectAsState` verschluckt), Ausschalten vergisst den Fund |
 | `scheduler/AlarmNotificationsTest` | 12 | Snooze-Countdown (und „Snooze beenden“ nur bei normalen Weckern), Hinweis im eingestellten Vorlauf, „Vorzeitig beenden“ überspringt eine Auslösung und überlebt einen Neustart, nie bei Hardcore ohne Challenge, Hinweis auf verpassten Wecker genau einmal — nicht für einen, der gerade klingelt |
-| `timer/TimerControllerTest` | 6 | der Timer als echter Wecker: Wecken am Ende in Elapsed-Zeit, gespeicherter Zustand, Pause/Weiter plant neu, klingelt genau einmal, ein Timer von vor dem Neustart gilt als leer |
+| `timer/TimerControllerTest` | 9 | der Timer als echter Wecker: Wecken am Ende in Elapsed-Zeit, gespeicherter Zustand, Pause/Weiter plant neu, klingelt genau einmal, verstummt nach seinem Limit mit wegwischbarem Hinweis, ein Timer von vor dem Neustart gilt als leer |
 | `ui/settings/AboutLinksTest` | 5 | die Links der Info-Karte, PayPal-Empfänger/Währung/Notiz, die genannte Lizenz ist die des Repos, die mitgelieferte Schriftlizenz gleicht `THIRD_PARTY_LICENSES` |
 | `ui/settings/ThemeModeTest` | 3 | System/Hell/Dunkel werden gespeichert; die Namen sind ein Vertrag |
 | `ui/alarm/SnoozeGestureTest` | 3 | die 85-%-Schwelle zählt nur die Position |
@@ -1019,7 +1021,7 @@ app/src/main/res/
 | `scheduler/AlarmSchedulerConstantsTest` | 4 | Ultra-Hardcore-Offsets, Sunrise-Vorlauf, Eindeutigkeit der Intent-Extras |
 
 ```bash
-./gradlew :app:testDebugUnitTest          # alle 427
+./gradlew :app:testDebugUnitTest          # alle 442
 ./gradlew :app:testDebugUnitTest --tests '*NextAlarmCalculatorTest'
 # HTML-Report: app/build/reports/tests/testDebugUnitTest/index.html
 ```

@@ -9,6 +9,8 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
+import com.pepperonas.brutus.timer.TimerController
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -40,6 +42,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Every sound this app plays uses the alarm stream; the volume keys should reach it.
+        volumeControlStream = android.media.AudioManager.STREAM_ALARM
 
         viewModel = ViewModelProvider(this)[AlarmViewModel::class.java]
 
@@ -63,6 +67,17 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         HomeRequest.from(intent)?.let { request = it }
+    }
+
+    /** A ringing timer stops on a volume key, as on a kitchen timer; otherwise the key sets volume. */
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
+            if (TimerController.snapshot(this).phase == TimerController.Phase.FINISHED) {
+                TimerController.cancel(applicationContext)
+                return true
+            }
+        }
+        return super.onKeyDown(keyCode, event)
     }
 
     override fun onResume() {
