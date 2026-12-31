@@ -17,10 +17,10 @@
 <h3>👉 <a href="https://brutus.celox.io">brutus.celox.io</a> — features, <a href="https://brutus.celox.io/#sounds">all 25 sounds to listen to</a>, FAQ and always the newest APK</h3>
 
 <!-- BADGES:BIG — version, unit tests and lines of code; ReadmeSyncTest keeps them true. -->
-[![version](https://img.shields.io/badge/version-2.8.0-E53935?style=for-the-badge&logo=android&logoColor=white)](https://github.com/pepperonas/brutus/releases/latest)
-[![unit tests](https://img.shields.io/badge/unit%20tests-451-2E9E5B?style=for-the-badge&logo=junit5&logoColor=white)](#tests-and-ci)
+[![version](https://img.shields.io/badge/version-2.8.1-E53935?style=for-the-badge&logo=android&logoColor=white)](https://github.com/pepperonas/brutus/releases/latest)
+[![unit tests](https://img.shields.io/badge/unit%20tests-454-2E9E5B?style=for-the-badge&logo=junit5&logoColor=white)](#tests-and-ci)
 [![lines of code](https://img.shields.io/badge/lines%20of%20code-15.7k-4B6BDF?style=for-the-badge&logo=kotlin&logoColor=white)](app/src/main/java/com/pepperonas/brutus)
-[![test code](https://img.shields.io/badge/test%20code-6.6k-2E9E5B?style=for-the-badge&logo=kotlin&logoColor=white)](app/src/test/java/com/pepperonas/brutus)
+[![test code](https://img.shields.io/badge/test%20code-6.9k-2E9E5B?style=for-the-badge&logo=kotlin&logoColor=white)](app/src/test/java/com/pepperonas/brutus)
 [![sounds](https://img.shields.io/badge/sounds-25-FF5252?style=for-the-badge&logo=audiomack&logoColor=white)](https://brutus.celox.io/#sounds)
 
 [![Donate with PayPal](https://img.shields.io/badge/PayPal-support%20this%20project-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=martin.pfeffer@celox.io&currency_code=EUR&item_name=Brutus)
@@ -979,7 +979,7 @@ app/src/main/res/
 
 ## Tests and CI
 
-451 JVM unit tests guard the parts where a bug means someone oversleeps: what actually lands in
+454 JVM unit tests guard the parts where a bug means someone oversleeps: what actually lands in
 `AlarmManager`, the alarm-time arithmetic, persistence, the completeness of both translations, and
 every string the user reads on a clock face. There are no instrumented tests — the whole suite runs
 on the JVM in seconds.
@@ -1008,6 +1008,7 @@ on the JVM in seconds.
 | `update/ReleaseSourceTest` | 9 | reading the version from the product page's `latest.json` and GitHub's release, garbage never throws, GitHub only asked when the page fails |
 | `update/AppVersionTest` | 8 | release tags vs. the installed version: `2.10.0 > 2.9.1`, `v`-prefix and `-beta` suffix, garbage is never "newer" |
 | `ui/screens/TimerInputTest` | 7 | the timer's typed hour/minute/second fields: digits only, a third digit overwrites, values clamp to the unit's maximum |
+| `ui/screens/WorldClockCardLayoutTest` | 3 | the real world-clock card, laid out at 360 and 385 dp, in German and with large type: no text wraps or is cut off (Robolectric) |
 | `update/UpdateCheckStoreTest` | 2 | every change reaches the screen (a constant emission is swallowed by `collectAsState`), switching off forgets the finding |
 | `scheduler/AlarmNotificationsTest` | 12 | snooze countdown (and "Cancel snooze" only for normal alarms), heads-up armed the configured lead before the alarm, "Dismiss early" skips one occurrence and survives a reboot, never for a Hardcore alarm without its challenge, missed-alarm notice once — not for an alarm ringing right now |
 | `timer/TimerControllerTest` | 9 | the timer as a real alarm: elapsed-time wake-up at the end, persisted state, pause/resume re-arm, rings exactly once, goes quiet after its ring limit with a dismissible note, a timer from before a reboot reads as idle |
@@ -1048,7 +1049,7 @@ on the JVM in seconds.
 | `scheduler/AlarmSchedulerConstantsTest` | 4 | Ultra Hardcore offsets, sunrise lead time, intent-extra uniqueness |
 
 ```bash
-./gradlew :app:testDebugUnitTest          # all 451
+./gradlew :app:testDebugUnitTest          # all 454
 ./gradlew :app:testDebugUnitTest --tests '*NextAlarmCalculatorTest'
 # HTML report: app/build/reports/tests/testDebugUnitTest/index.html
 ```
@@ -1094,6 +1095,7 @@ app/src/test/java/com/pepperonas/brutus/
 ├── ui/
 │   ├── alarm/MathProblemTest.kt        8 — answer/display, per-difficulty range + sign invariants (500 samples)
 │   ├── screens/ClockFormattingTest.kt 14 — stopwatch/timer readouts, hour column, constant string width
+│   ├── screens/WorldClockCardLayoutTest.kt 3 — the real card at phone widths: no text wraps or is cut off
 │   └── screens/TimerInputTest.kt     7 — typed timer fields: digits only, overwrite, clamping
 ├── update/
 │   ├── AppVersionTest.kt               8 — tag vs. installed version, v-prefix, suffixes, garbage

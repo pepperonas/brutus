@@ -23,8 +23,8 @@ android {
         applicationId = "com.pepperonas.brutus"
         minSdk = 26
         targetSdk = 35
-        versionCode = 26
-        versionName = "2.8.0"
+        versionCode = 27
+        versionName = "2.8.1"
     }
 
     signingConfigs {
@@ -161,4 +161,7 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation("androidx.test:core:1.6.1")
     testImplementation("androidx.work:work-testing:2.10.0")
+    // Compose layouts measured on the JVM through Robolectric (version from the Compose BOM)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

@@ -4,6 +4,13 @@
 
 Alle nennenswerten Änderungen an Brutus stehen hier. Versionen folgen [SemVer](https://semver.org).
 
+## [2.8.1] — 2026-12-31 · Weltuhr-Karten wieder lesbar
+
+### Behoben
+- **Weltuhr:** Auf Handys brach das Datum in den Karten Buchstabe für Buchstabe um und der UTC-Versatz war
+  abgeschnitten, weil sich alles eine Zeile mit der großen Uhrzeit teilte. Stadt, Region und Versatz haben
+  jetzt die volle Breite; Zeitunterschied und Datum stehen darunter neben der Uhrzeit.
+
 ## [2.8.0] — 2026-12-31 · Material 3 Expressive GUI-, Klang-Picker- & Animations-Optimierung
 
 ### Neu

@@ -15,6 +15,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -388,7 +389,7 @@ private fun DismissableZoneCard(
 }
 
 @Composable
-private fun ZoneCard(
+internal fun ZoneCard(
     zoneId: String,
     localNow: ZonedDateTime,
     modifier: Modifier = Modifier,
@@ -446,54 +447,71 @@ private fun ZoneCard(
         shape = MaterialTheme.shapes.large,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(if (isDay) cs.tertiaryContainer else cs.secondaryContainer),
-                contentAlignment = Alignment.Center,
+        // Two rows on purpose: beside the big clock and the remove button only ~105 dp are left on a
+        // phone, too little for the names, the offset and the date (WorldClockCardLayoutTest).
+        Column(modifier = Modifier.padding(start = 18.dp, top = 12.dp, bottom = 12.dp)) {
+            Row(
+                modifier = Modifier.padding(end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = if (isDay) Icons.Default.WbSunny else Icons.Default.DarkMode,
-                    contentDescription = stringResource(
-                        if (isDay) R.string.world_day else R.string.world_night
-                    ),
-                    tint = if (isDay) cs.onTertiaryContainer else cs.onSecondaryContainer,
-                    modifier = Modifier.size(20.dp),
-                )
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(if (isDay) cs.tertiaryContainer else cs.secondaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = if (isDay) Icons.Default.WbSunny else Icons.Default.DarkMode,
+                        contentDescription = stringResource(
+                            if (isDay) R.string.world_day else R.string.world_night
+                        ),
+                        tint = if (isDay) cs.onTertiaryContainer else cs.onSecondaryContainer,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                Spacer(Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = city,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = cs.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = stringResource(R.string.world_region_offset, region, offsetLabel),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                IconButton(onClick = onRemove) {
+                    Icon(
+                        Icons.Default.Close,
+                        contentDescription = stringResource(R.string.world_remove),
+                        tint = cs.onSurfaceVariant,
+                    )
+                }
             }
-            Spacer(Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = city,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = cs.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = stringResource(R.string.world_region_offset, region, offsetLabel),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = cs.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(4.dp))
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+            Row(
+                modifier = Modifier.padding(end = 18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // With very large type the date moves below the chip as a whole.
+                FlowRow(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = diffLabel,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Medium,
                         color = cs.onSecondaryContainer,
+                        maxLines = 1,
                         modifier = Modifier
                             .clip(MaterialTheme.shapes.extraSmall)
                             .background(cs.secondaryContainer)
@@ -503,20 +521,15 @@ private fun ZoneCard(
                         text = dayLabel ?: date,
                         style = MaterialTheme.typography.bodySmall,
                         color = if (dayLabel != null) cs.primary else cs.onSurfaceVariant,
+                        maxLines = 1,
                     )
                 }
-            }
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = time,
-                style = MaterialTheme.typography.displaySmall,
-                color = cs.onSurface,
-            )
-            IconButton(onClick = onRemove) {
-                Icon(
-                    Icons.Default.Close,
-                    contentDescription = stringResource(R.string.world_remove),
-                    tint = cs.onSurfaceVariant,
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = time,
+                    style = MaterialTheme.typography.displaySmall,
+                    color = cs.onSurface,
+                    maxLines = 1,
                 )
             }
         }

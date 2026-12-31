@@ -4,6 +4,13 @@
 
 All notable changes to Brutus are documented here. Versions follow [SemVer](https://semver.org).
 
+## [2.8.1] — 2026-12-31 · World clock cards readable again
+
+### Fixed
+- **World clock:** on phones the date in a card wrapped letter by letter and the UTC offset was cut off,
+  because everything shared one row with the large clock. City, region and offset now have the full width;
+  the time difference and date sit below, next to the time.
+
 ## [2.8.0] — 2026-12-31 · Material 3 Expressive GUI, sound picker & motion overhaul
 
 ### Added
