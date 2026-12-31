@@ -718,14 +718,14 @@ check that it is really the one this repository published.
 | Key | RSA 4096, valid 2026-04-12 → 2053-08-28 (10,000 days) |
 | Signature scheme | APK Signature Scheme v2 |
 | **Certificate SHA-256** | `69d67a10a826cf4050da4b271af9b5ed500c962bfab07a8f8fe863e3d7600382` |
-| v2.8.0 APK | 4,936,198 bytes · SHA-256 `7634e678c5ab9cf7d70bb07be1303b7d9f66a16414cba3316f8e5d339af6b4d2` |
+| v2.8.1 APK | 4,936,202 bytes · SHA-256 `78a99b63b63bc59c0dd7593bc34777c977b4d2f1c5e266d3609bae9c4605da34` |
 
 The **certificate** fingerprint is the durable one — it stays identical across every release,
 so a mismatch means the APK did not come from here. The APK hash changes with every version.
 
 ```bash
-shasum -a 256 brutus-v2.8.0.apk
-$ANDROID_HOME/build-tools/35.0.0/apksigner verify --print-certs -v brutus-v2.8.0.apk
+shasum -a 256 brutus-v2.8.1.apk
+$ANDROID_HOME/build-tools/35.0.0/apksigner verify --print-certs -v brutus-v2.8.1.apk
 ```
 
 ### Samsung note

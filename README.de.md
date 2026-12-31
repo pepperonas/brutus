@@ -706,13 +706,13 @@ Sideloading heißt, einer Datei aus dem Internet zu vertrauen — hier ist alles
 | Schlüssel | RSA 4096, gültig 2026-04-12 → 2053-08-28 (10.000 Tage) |
 | Signaturschema | APK Signature Scheme v2 |
 | **Zertifikat-SHA-256** | `69d67a10a826cf4050da4b271af9b5ed500c962bfab07a8f8fe863e3d7600382` |
-| APK v2.8.0 | 4.936.198 Bytes · SHA-256 `7634e678c5ab9cf7d70bb07be1303b7d9f66a16414cba3316f8e5d339af6b4d2` |
+| APK v2.8.1 | 4.936.202 Bytes · SHA-256 `78a99b63b63bc59c0dd7593bc34777c977b4d2f1c5e266d3609bae9c4605da34` |
 
 Der **Zertifikats**-Fingerabdruck ist der dauerhafte — er bleibt über alle Releases identisch, eine Abweichung bedeutet also, dass das APK nicht von hier stammt. Der APK-Hash ändert sich mit jeder Version.
 
 ```bash
-shasum -a 256 brutus-v2.8.0.apk
-$ANDROID_HOME/build-tools/35.0.0/apksigner verify --print-certs -v brutus-v2.8.0.apk
+shasum -a 256 brutus-v2.8.1.apk
+$ANDROID_HOME/build-tools/35.0.0/apksigner verify --print-certs -v brutus-v2.8.1.apk
 ```
 
 ### Hinweis für Samsung
