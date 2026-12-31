@@ -2,5 +2,6 @@
 latest.json
 changelog.md
 ssi/
+/files/
 download.conf
 __pycache__/

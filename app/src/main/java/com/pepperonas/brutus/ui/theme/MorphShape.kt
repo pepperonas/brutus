@@ -43,7 +43,7 @@ class MorphShape(
 @Composable
 fun rememberEnabledCardShape(enabled: Boolean): Shape {
     val reduced = rememberReducedMotion()
-    val progress by animateFloatAsState(
+    val progress = animateFloatAsState(
         targetValue = if (enabled) 1f else 0f,
         animationSpec = if (reduced) androidx.compose.animation.core.snap()
         else MaterialTheme.motionScheme.defaultSpatialSpec(),
@@ -51,5 +51,7 @@ fun rememberEnabledCardShape(enabled: Boolean): Shape {
     )
     val from = MaterialTheme.shapes.large
     val to = MaterialTheme.shapes.extraLarge
-    return MorphShape(from, to) { progress }
+    return androidx.compose.runtime.remember(from, to, progress) {
+        MorphShape(from, to) { progress.value }
+    }
 }

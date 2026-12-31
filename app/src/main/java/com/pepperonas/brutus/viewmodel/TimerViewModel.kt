@@ -43,6 +43,8 @@ class TimerViewModel @JvmOverloads constructor(
         private set
     var remaining by mutableLongStateOf(0L)  // ms left (when paused / idle)
         private set
+    var totalDurationMs by mutableLongStateOf(0L) // denominator for the progress ring (grows on +1 min)
+        private set
     var tick by mutableLongStateOf(0L)
         private set
 
@@ -64,6 +66,7 @@ class TimerViewModel @JvmOverloads constructor(
             TimerController.Phase.RUNNING -> {
                 endAt = s.endAt
                 tick = now()
+                if (totalDurationMs < s.remaining) totalDurationMs = s.remaining
                 if (state != TimerState.RUNNING) {
                     state = TimerState.RUNNING
                     startTicker()
@@ -71,6 +74,7 @@ class TimerViewModel @JvmOverloads constructor(
             }
             TimerController.Phase.PAUSED -> {
                 remaining = s.remaining
+                if (totalDurationMs < s.remaining) totalDurationMs = s.remaining
                 state = TimerState.PAUSED
                 stopTicker()
             }
@@ -107,9 +111,30 @@ class TimerViewModel @JvmOverloads constructor(
         tick = now()
         endAt = tick + totalMs
         remaining = totalMs
+        totalDurationMs = totalMs
         state = TimerState.RUNNING
         TimerController.start(getApplication(), totalMs, tick)
         startTicker()
+    }
+
+    /** Adds [deltaMs] (default +1 min) to a running or paused timer and updates AlarmManager. */
+    fun addTime(deltaMs: Long = 60_000L) {
+        when (state) {
+            TimerState.RUNNING -> {
+                tick = now()
+                val newRemaining = (endAt - tick).coerceAtLeast(0L) + deltaMs
+                endAt = tick + newRemaining
+                remaining = newRemaining
+                totalDurationMs = maxOf(totalDurationMs + deltaMs, newRemaining)
+                TimerController.start(getApplication(), newRemaining, tick)
+            }
+            TimerState.PAUSED -> {
+                remaining += deltaMs
+                totalDurationMs = maxOf(totalDurationMs + deltaMs, remaining)
+                TimerController.paused(getApplication(), remaining, now())
+            }
+            else -> Unit
+        }
     }
 
     fun pause() {

@@ -72,6 +72,9 @@
     <string name="about_open_failed">No app can open this link.</string>
     <string name="alarm_card_copy">Copy</string>
     <string name="alarm_card_delete">Delete</string>
+    <string name="alarm_card_test">Test alarm</string>
+    <string name="alarm_card_more">Alarm options</string>
+    <string name="alarm_card_next_badge">Next</string>
     <!-- Date shown under the next-alarm countdown, e.g. "Mon, Aug 17, 06:30" -->
     <string name="format_next_alarm_date">EEE, MMM d, HH:mm</string>
 
@@ -87,9 +90,9 @@
     <!-- Info chips on an alarm card -->
     <string name="chip_ultra_hardcore">ULTRA HC</string>
     <string name="chip_hardcore">HARDCORE</string>
-    <string name="chip_sunrise">☀ Sunrise</string>
+    <string name="chip_sunrise">Sunrise</string>
     <string name="chip_snooze">Snooze %1$dm</string>
-    <string name="chip_sound">♪ %1$s</string>
+    <string name="chip_sound">%1$s</string>
 
     <!-- ===================== Reliability banners ===================== -->
     <string name="banner_exact_alarm_title">Exact alarms disabled</string>
@@ -115,9 +118,20 @@
     <string name="edit_title_edit">Edit alarm</string>
     <string name="edit_label">Label</string>
     <string name="edit_repeat">Repeat</string>
+    <string name="edit_repeat_weekdays">Weekdays</string>
+    <string name="edit_repeat_weekend">Weekend</string>
+    <string name="edit_repeat_everyday">Every day</string>
     <string name="edit_sound">Alarm sound</string>
     <string name="edit_sound_hint">%1$s — tap to preview</string>
     <string name="edit_stop_preview">Stop preview</string>
+    <string name="sound_picker_title">Choose sound</string>
+    <string name="sound_category_all">All</string>
+    <string name="sound_category_harsh">Intense</string>
+    <string name="sound_category_gentle">Gentle</string>
+    <string name="sound_preview_play">Preview sound</string>
+    <string name="sound_preview_stop">Stop preview</string>
+    <string name="sound_playing">Playing…</string>
+    <string name="edit_challenge_min_one">At least one wake mode must stay active</string>
     <string name="edit_time_keyboard">Enter time with keyboard</string>
     <string name="edit_time_dial">Pick time on the dial</string>
     <string name="edit_modes">Wake modes (combinable)</string>
@@ -230,6 +244,13 @@
     <string name="world_no_matches">No matches</string>
     <string name="world_removed">Time zone removed</string>
     <string name="world_region_offset">%1$s  ·  UTC%2$s</string>
+    <string name="world_local_time">Local · %1$s</string>
+    <string name="world_diff_same">Same time</string>
+    <string name="world_diff_hours">%1$s h</string>
+    <string name="world_day_tomorrow">Tomorrow</string>
+    <string name="world_day_yesterday">Yesterday</string>
+    <string name="world_popular">Popular cities</string>
+    <string name="world_clear_search">Clear search</string>
     <!-- Date under a world-clock city, e.g. "Mon, Aug 17" -->
     <string name="format_world_clock_date">EEE, MMM d</string>
 
@@ -241,6 +262,11 @@
     <string name="stopwatch_stop">Stop</string>
     <string name="stopwatch_lap_number">Lap %1$d</string>
     <string name="stopwatch_reset_undo">Stopwatch reset</string>
+    <string name="stopwatch_col_lap">Lap</string>
+    <string name="stopwatch_col_split">Split</string>
+    <string name="stopwatch_col_total">Total</string>
+    <string name="stopwatch_fastest">Fastest</string>
+    <string name="stopwatch_slowest">Slowest</string>
 
     <!-- ===================== Timer ===================== -->
     <string name="timer_title">Timer</string>
@@ -259,6 +285,9 @@
     <string name="action_increase">Increase %1$s</string>
     <string name="action_decrease">Decrease %1$s</string>
     <string name="timer_cancelled">Timer cancelled</string>
+    <string name="timer_add_minute">+1 min</string>
+    <string name="timer_status_paused">Paused</string>
+    <string name="timer_status_finished">Time is up!</string>
 
     <!-- ===================== Countdown header ===================== -->
     <plurals name="countdown_days">

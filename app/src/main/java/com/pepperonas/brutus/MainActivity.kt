@@ -7,16 +7,19 @@ import androidx.compose.runtime.setValue
 import com.pepperonas.brutus.ui.screens.HomeRequest
 import android.Manifest
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import com.pepperonas.brutus.timer.TimerController
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
@@ -26,6 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import com.pepperonas.brutus.ui.screens.HomeScreen
 import com.pepperonas.brutus.ui.theme.BrutusTheme
+import com.pepperonas.brutus.ui.theme.rememberUserDarkTheme
 import com.pepperonas.brutus.viewmodel.AlarmViewModel
 
 class MainActivity : ComponentActivity() {
@@ -51,7 +55,19 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) request = HomeRequest.from(intent)
 
         setContent {
-            BrutusTheme {
+            val darkTheme = rememberUserDarkTheme()
+            // Keep status & navigation bar icon contrast synced to the in-app theme choice
+            // (not only the system dark-mode setting).
+            DisposableEffect(darkTheme) {
+                val barStyle = if (darkTheme) {
+                    SystemBarStyle.dark(Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                }
+                enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+                onDispose {}
+            }
+            BrutusTheme(darkTheme = darkTheme) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     HomeScreen(viewModel = viewModel, request = request, onRequestHandled = { request = null })
                 }

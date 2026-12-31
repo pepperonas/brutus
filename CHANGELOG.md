@@ -4,6 +4,47 @@
 
 All notable changes to Brutus are documented here. Versions follow [SemVer](https://semver.org).
 
+## [2.8.0] — 2026-12-31 · Material 3 Expressive GUI, sound picker & motion overhaul
+
+### Added
+- **Categorized sound picker sheet** (`SoundPickerSheet`): replaces the long inline chip walls across the
+  alarm editor, timer and Sunrise settings with a compact 1-row `SoundSelectorCard` (inline play/stop
+  preview) and a bottom sheet with **All / Intense / Gentle** filters, inline descriptions and a live
+  equalizer indicator.
+- **Adaptive navigation:** `NavigationRail` on screens `≥ 600 dp` (tablets, foldables, landscape), automatic
+  animated hiding of top-level nav chrome on the secondary Settings screen, and live M3 badges on the Timer
+  and Stopwatch tabs while active in the background.
+- **Alarm editor ergonomics:** live countdown preview in the sheet header, 1-tap weekday presets
+  (**Weekdays / Weekend / Every day**), full `48 dp` weekday touch targets, explicit Close button, and
+  guarded multi-challenge selection (prevents deselecting the last active wake mode).
+- **Alarm cards:** 1-tap **Test alarm**, Copy and Delete inside a clean card overflow menu (moved away from
+  the Toggle Switch to prevent sleepy accidental deletes), animated **"Next"** badge, crisp Material icons in
+  info chips, and compact one-shot cards that hide the empty 7-day strip.
+- **Timer:** **+1 min** quick-add button while running or paused, Paused/Finished status badge, smooth wave
+  amplitude flattening on pause, colon separators in the H:M:S setup, and highlighted active preset chips.
+- **Stopwatch:** sweeping 60-second circular dial that compacts smoothly when laps appear, animated column
+  headers (**Lap / Split / Total**), and **Fastest / Slowest** split highlights once two or more laps exist.
+- **World Clock:** local time header subtitle, relative time difference badges (`+7 h`, `Same time`,
+  `Tomorrow`/`Yesterday`), swipe-to-delete with Undo, consistent bottom-end FAB, and popular cities + live
+  time previews + search clear button in the picker sheet.
+
+### Changed
+- **Edge-to-edge system bars:** status and navigation bar icon contrast now follows the in-app Light/Dark
+  theme choice, not only the system setting.
+- **Animations & transitions everywhere:** smooth `AnimatedContent` and `AnimatedVisibility` transitions
+  across the alarm header, editor challenge sections, timer setup ↔ ring, alarm challenge sequence (with
+  morphing pill progress indicators and a completion checkmark), math problem switches, QR scan beam,
+  Sunrise gradient interpolation, and Ultra Hardcore success state — all respecting `rememberReducedMotion()`.
+- **Accessibility & haptics:** `Role.Switch` `toggleable` semantics across Settings and editor mode rows,
+  `Scaffold` snackbar placement above FABs (no overlap), section icons in Settings, and finer `tick()` /
+  `reject()` haptics.
+
+### Fixed
+- **QR challenge camera preview:** clipped to the squircle viewfinder frame (`MaterialTheme.shapes.extraLarge`)
+  so the camera surface no longer bleeds past rounded corners; wrong-QR error state now auto-clears.
+- **Step challenge:** added completion guard (fires strictly once) and spring pop + haptic feedback matching
+  the shake challenge.
+
 ## [2.7.0] — 2026-12-07 · Typeable timer, quiet previews, Material 3 Expressive
 
 ### Added

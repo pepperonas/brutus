@@ -5,6 +5,7 @@ package com.pepperonas.brutus.ui.screens
 import androidx.compose.animation.animateColorAsState
 import com.pepperonas.brutus.ui.theme.timerField
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
@@ -75,10 +76,16 @@ internal fun TimerUnitField(
     }
 
     val colors = MaterialTheme.colorScheme
+    val reduced = com.pepperonas.brutus.ui.theme.rememberReducedMotion()
     val container by animateColorAsState(
         if (focused) colors.primaryContainer else colors.surfaceContainerHighest,
-        MaterialTheme.motionScheme.fastEffectsSpec(),
+        if (reduced) androidx.compose.animation.core.snap() else MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "timerFieldContainer",
+    )
+    val border by animateColorAsState(
+        if (focused) colors.primary else androidx.compose.ui.graphics.Color.Transparent,
+        if (reduced) androidx.compose.animation.core.snap() else MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "timerFieldBorder",
     )
     val content = if (focused) colors.onPrimaryContainer else colors.onSurface
     val textStyle = MaterialTheme.typography.timerField.copy(
@@ -124,7 +131,8 @@ internal fun TimerUnitField(
             Box(
                 modifier = Modifier
                     .size(width = 96.dp, height = 80.dp)
-                    .background(container, MaterialTheme.shapes.medium),
+                    .background(container, MaterialTheme.shapes.medium)
+                    .border(2.dp, border, MaterialTheme.shapes.medium),
                 contentAlignment = Alignment.Center,
             ) {
                 if (focused) {

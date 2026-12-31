@@ -1,14 +1,18 @@
 package com.pepperonas.brutus.ui.alarm
 
 import android.content.Context
-import com.pepperonas.brutus.ui.theme.shakeCounter
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,30 +22,31 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.pepperonas.brutus.ui.theme.rememberReducedMotion
-import com.pepperonas.brutus.util.ChallengeDifficulty
-import kotlin.math.sqrt
-import androidx.compose.ui.res.stringResource
-import com.pepperonas.brutus.R
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.pepperonas.brutus.R
+import com.pepperonas.brutus.ui.theme.rememberReducedMotion
+import com.pepperonas.brutus.ui.theme.shakeCounter
+import com.pepperonas.brutus.util.ChallengeDifficulty
+import com.pepperonas.brutus.util.rememberBrutusHaptics
+import kotlin.math.sqrt
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -51,27 +56,27 @@ fun ShakeChallenge(
     onComplete: () -> Unit,
 ) {
     val context = LocalContext.current
+    val haptics = rememberBrutusHaptics()
     val reducedMotion = rememberReducedMotion()
     var shakeCount by remember { mutableIntStateOf(0) }
     var lastAccel by remember { mutableFloatStateOf(SensorManager.GRAVITY_EARTH) }
     val threshold = remember(sensitivity) { ChallengeDifficulty.shakeThreshold(sensitivity) }
 
     val progress by animateFloatAsState(
-        targetValue = shakeCount.toFloat() / requiredShakes,
+        targetValue = (shakeCount.toFloat() / requiredShakes).coerceIn(0f, 1f),
         animationSpec = WavyProgressIndicatorDefaults.ProgressAnimationSpec,
-        label = "shakeProgress"
+        label = "shakeProgress",
     )
-    // Each counted shake makes the number jump a little and spring back — feedback that the
-    // shake registered, without looking at the ring.
+    // Each counted shake pops the counter on a spring + gives a tactile tick so you feel progress.
     val pop = remember { Animatable(1f) }
     val popSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     LaunchedEffect(shakeCount) {
-        if (shakeCount == 0 || reducedMotion) return@LaunchedEffect
+        if (shakeCount == 0) return@LaunchedEffect
+        haptics.tick()
+        if (reducedMotion) return@LaunchedEffect
         pop.snapTo(1.18f)
         pop.animateTo(1f, popSpec)
     }
-    // The listener keeps delivering after the target: report completion exactly once, or a late
-    // shake during the hand-over animation would advance the chain a second time.
     var completed by remember { mutableStateOf(false) }
 
     DisposableEffect(sensitivity) {
@@ -115,12 +120,12 @@ fun ShakeChallenge(
             .fillMaxWidth()
             .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(
             text = stringResource(R.string.shake_title),
             style = MaterialTheme.typography.headlineMedium,
-            color = Color.White
+            color = Color.White,
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -128,20 +133,18 @@ fun ShakeChallenge(
         Text(
             text = stringResource(R.string.shake_instruction),
             style = MaterialTheme.typography.bodyLarge,
-            color = Color.White.copy(alpha = 0.7f)
+            color = Color.White.copy(alpha = 0.7f),
         )
 
-        Spacer(modifier = Modifier.height(40.dp))
+        Spacer(modifier = Modifier.height(36.dp))
 
-        // Wavy ring: the physical exertion made visible — the wave keeps
-        // rolling while progress fills.
-        androidx.compose.foundation.layout.Box(
+        Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(200.dp)
+            modifier = Modifier.size(210.dp),
         ) {
             CircularWavyProgressIndicator(
                 progress = { progress },
-                modifier = Modifier.size(200.dp),
+                modifier = Modifier.size(210.dp),
                 color = MaterialTheme.colorScheme.tertiary,
                 trackColor = Color.White.copy(alpha = 0.1f),
                 amplitude = if (reducedMotion) { _ -> 0f }
@@ -155,27 +158,32 @@ fun ShakeChallenge(
                     modifier = Modifier.graphicsLayer {
                         scaleX = pop.value
                         scaleY = pop.value
-                    }
+                    },
                 )
                 Text(
                     text = "/ $requiredShakes",
                     style = MaterialTheme.typography.titleLarge,
-                    color = Color.White.copy(alpha = 0.5f)
+                    color = Color.White.copy(alpha = 0.5f),
                 )
             }
         }
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        if (shakeCount > 0 && shakeCount < requiredShakes) {
+        AnimatedVisibility(
+            visible = shakeCount > 0 && shakeCount < requiredShakes,
+            enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                scaleIn(MaterialTheme.motionScheme.fastSpatialSpec(), initialScale = 0.9f),
+            exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+        ) {
             Text(
                 text = pluralStringResource(
                     R.plurals.shake_remaining,
-                    requiredShakes - shakeCount,
-                    requiredShakes - shakeCount
+                    (requiredShakes - shakeCount).coerceAtLeast(1),
+                    (requiredShakes - shakeCount).coerceAtLeast(1),
                 ),
                 style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.error,
             )
         }
     }

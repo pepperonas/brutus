@@ -3,9 +3,16 @@
 package com.pepperonas.brutus.ui.screens
 
 import android.content.res.Configuration
-import com.pepperonas.brutus.ui.theme.BrutusSwitch
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -15,46 +22,53 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.filled.Whatshot
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.pepperonas.brutus.R
+import com.pepperonas.brutus.ui.theme.BrutusSwitch
 import com.pepperonas.brutus.ui.theme.BrutusTheme
+import com.pepperonas.brutus.ui.theme.RollingNumber
+import com.pepperonas.brutus.ui.theme.rememberReducedMotion
 import com.pepperonas.brutus.util.ChallengeDifficulty
 import com.pepperonas.brutus.util.ChallengeFlags
-import androidx.annotation.StringRes
-import androidx.compose.ui.res.stringResource
-import com.pepperonas.brutus.R
+import com.pepperonas.brutus.util.rememberBrutusHaptics
 
 // Building blocks of the alarm editor: mode toggles, difficulty chips, steppers, challenge chips.
 
 /**
- * Mode toggle as a tonal "danger level" card: while OFF it rests quietly on a
- * neutral container; switching it ON tints the whole row — error tones for the
- * hardcore modes, tertiary (warm sunrise orange) for the gentle pre-alarm.
- * Deliberate but calm; no screaming red headline while everything is off.
+ * Mode toggle as a tonal "danger level" card: while OFF it rests quietly on a neutral container;
+ * switching it ON tints the whole row — error tones for hardcore modes, tertiary (warm sunrise
+ * orange) for the gentle pre-alarm. The entire row is a Role.Switch touch target per M3 a11y.
  */
 @Composable
 internal fun ModeToggleRow(
@@ -63,53 +77,109 @@ internal fun ModeToggleRow(
     description: String,
     checked: Boolean,
     enabled: Boolean = true,
+    icon: ImageVector? = null,
     onCheckedChange: (Boolean) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
+    val reduced = rememberReducedMotion()
+    val spec = if (reduced) snap<Color>() else MaterialTheme.motionScheme.defaultEffectsSpec()
+
     val container by animateColorAsState(
         targetValue = when {
             !checked -> cs.surfaceContainerHigh
             danger -> cs.errorContainer
             else -> cs.tertiaryContainer
         },
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-        label = "modeContainer"
+        animationSpec = spec,
+        label = "modeContainer",
     )
-    val titleColor = when {
-        !checked -> cs.onSurface
-        danger -> cs.onErrorContainer
-        else -> cs.onTertiaryContainer
-    }
-    val bodyColor = when {
-        !checked -> cs.onSurfaceVariant
-        danger -> cs.onErrorContainer.copy(alpha = 0.8f)
-        else -> cs.onTertiaryContainer.copy(alpha = 0.8f)
-    }
+    val titleColor by animateColorAsState(
+        targetValue = when {
+            !checked -> cs.onSurface
+            danger -> cs.onErrorContainer
+            else -> cs.onTertiaryContainer
+        },
+        animationSpec = spec,
+        label = "modeTitle",
+    )
+    val bodyColor by animateColorAsState(
+        targetValue = when {
+            !checked -> cs.onSurfaceVariant
+            danger -> cs.onErrorContainer.copy(alpha = 0.82f)
+            else -> cs.onTertiaryContainer.copy(alpha = 0.82f)
+        },
+        animationSpec = spec,
+        label = "modeBody",
+    )
+    val badgeBg by animateColorAsState(
+        targetValue = when {
+            !checked -> cs.surfaceContainerHighest
+            danger -> cs.error
+            else -> cs.tertiary
+        },
+        animationSpec = spec,
+        label = "modeBadgeBg",
+    )
+    val badgeFg by animateColorAsState(
+        targetValue = when {
+            !checked -> cs.onSurfaceVariant
+            danger -> cs.onError
+            else -> cs.onTertiary
+        },
+        animationSpec = spec,
+        label = "modeBadgeFg",
+    )
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
+            .clip(MaterialTheme.shapes.large)
             .background(container)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .toggleable(
+                value = checked,
+                enabled = enabled,
+                role = Role.Switch,
+                onValueChange = onCheckedChange,
+            )
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (icon != null) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(badgeBg),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = badgeFg,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+        }
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.titleLarge, color = titleColor)
+            Text(text = title, style = MaterialTheme.typography.titleMedium, color = titleColor)
+            Spacer(Modifier.height(2.dp))
             Text(
                 text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = bodyColor
+                style = MaterialTheme.typography.bodySmall,
+                color = bodyColor,
             )
         }
+        Spacer(Modifier.width(12.dp))
         BrutusSwitch(
             checked = checked,
-            onCheckedChange = onCheckedChange,
+            onCheckedChange = null,
             enabled = enabled,
         )
     }
 }
 
-/** Preset picker as a segmented button row — one visible slot per level. */
+/** Preset picker as a segmented button row — one visible slot per level with animated hint. */
 @Composable
 internal fun DifficultyChips(
     title: String,
@@ -121,12 +191,13 @@ internal fun DifficultyChips(
     @StringRes description: Int,
     onSelect: (Int) -> Unit,
 ) {
+    val haptics = rememberBrutusHaptics()
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
+            .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Text(text = title, style = MaterialTheme.typography.titleMedium)
         Spacer(modifier = Modifier.height(8.dp))
@@ -134,19 +205,31 @@ internal fun DifficultyChips(
             options.forEachIndexed { index, opt ->
                 SegmentedButton(
                     selected = selected == opt,
-                    onClick = { onSelect(opt) },
-                    shape = SegmentedButtonDefaults.itemShape(index, options.size)
+                    onClick = {
+                        haptics.tick()
+                        onSelect(opt)
+                    },
+                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
                 ) {
-                    Text(stringResource(label(opt)))
+                    Text(stringResource(label(opt)), maxLines = 1)
                 }
             }
         }
         Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = stringResource(description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        val descFade = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+        AnimatedContent(
+            targetState = description,
+            transitionSpec = {
+                fadeIn(descFade) togetherWith fadeOut(descFade)
+            },
+            label = "difficultyDesc",
+        ) { descRes ->
+            Text(
+                text = stringResource(descRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -160,45 +243,54 @@ internal fun CountStepper(
     step: Int,
     suffix: String,
 ) {
+    val haptics = rememberBrutusHaptics()
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
+            .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.weight(1f)
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.weight(1f),
         )
-        IconButton(
-            onClick = { if (value - step >= min) onChange(value - step) },
-            enabled = value - step >= min
+        FilledTonalIconButton(
+            onClick = {
+                if (value - step >= min) {
+                    haptics.tick()
+                    onChange(value - step)
+                }
+            },
+            enabled = value - step >= min,
         ) {
             Icon(
                 Icons.Default.Remove,
                 contentDescription = stringResource(R.string.action_decrease, label),
-                tint = MaterialTheme.colorScheme.primary
             )
         }
-        com.pepperonas.brutus.ui.theme.RollingNumber(value, modifier = Modifier.width(56.dp)) { v ->
+        RollingNumber(value, modifier = Modifier.width(56.dp)) { v ->
             Text(
                 text = if (suffix.isBlank()) "$v" else "$v $suffix",
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.fillMaxWidth(),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                textAlign = TextAlign.Center,
             )
         }
-        IconButton(
-            onClick = { if (value + step <= max) onChange(value + step) },
-            enabled = value + step <= max
+        FilledTonalIconButton(
+            onClick = {
+                if (value + step <= max) {
+                    haptics.tick()
+                    onChange(value + step)
+                }
+            },
+            enabled = value + step <= max,
         ) {
             Icon(
                 Icons.Default.Add,
                 contentDescription = stringResource(R.string.action_increase, label),
-                tint = MaterialTheme.colorScheme.primary
             )
         }
     }
@@ -220,7 +312,7 @@ internal fun ChallengeChip(
             Icon(
                 icon,
                 contentDescription = null,
-                modifier = Modifier.size(FilterChipDefaults.IconSize)
+                modifier = Modifier.size(FilterChipDefaults.IconSize),
             )
         },
     )
@@ -239,15 +331,15 @@ internal fun EditControlsSpecimen() {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ChallengeChip(
                 stringResource(R.string.challenge_math),
-                Icons.Default.Calculate, ChallengeFlags.MATH, ChallengeFlags.MATH
+                Icons.Default.Calculate, ChallengeFlags.MATH, ChallengeFlags.MATH,
             ) {}
             ChallengeChip(
                 stringResource(R.string.challenge_shake),
-                Icons.Default.Vibration, ChallengeFlags.MATH, ChallengeFlags.SHAKE
+                Icons.Default.Vibration, ChallengeFlags.MATH, ChallengeFlags.SHAKE,
             ) {}
             ChallengeChip(
                 stringResource(R.string.challenge_qr),
-                Icons.Default.QrCodeScanner, ChallengeFlags.MATH, ChallengeFlags.QR
+                Icons.Default.QrCodeScanner, ChallengeFlags.MATH, ChallengeFlags.QR,
             ) {}
         }
         DifficultyChips(
@@ -260,26 +352,26 @@ internal fun EditControlsSpecimen() {
             selected = ChallengeDifficulty.MATH_HARD,
             label = { ChallengeDifficulty.mathLabel(it) },
             description = ChallengeDifficulty.mathDescription(ChallengeDifficulty.MATH_HARD),
-            onSelect = {}
+            onSelect = {},
         )
         CountStepper(
             label = stringResource(R.string.edit_math_count),
-            value = 3, onChange = {}, min = 1, max = 10, step = 1, suffix = ""
+            value = 3, onChange = {}, min = 1, max = 10, step = 1, suffix = "",
         )
         ModeToggleRow(
             title = stringResource(R.string.edit_sunrise_title), danger = false,
             description = stringResource(R.string.edit_sunrise_short_description),
-            checked = true, onCheckedChange = {}
+            checked = true, icon = Icons.Default.WbSunny, onCheckedChange = {},
         )
         ModeToggleRow(
             title = stringResource(R.string.edit_ultra_hardcore_title), danger = true,
             description = stringResource(R.string.edit_ultra_hardcore_short_description),
-            checked = true, onCheckedChange = {}
+            checked = true, icon = Icons.Default.Whatshot, onCheckedChange = {},
         )
         ModeToggleRow(
             title = stringResource(R.string.edit_hardcore_title), danger = true,
             description = stringResource(R.string.edit_hardcore_short_description),
-            checked = false, onCheckedChange = {}
+            checked = false, icon = Icons.Default.Lock, onCheckedChange = {},
         )
     }
 }
@@ -302,7 +394,6 @@ internal fun EditControlsPreviewLight() {
     showBackground = true,
     wallpaper = androidx.compose.ui.tooling.preview.Wallpapers.RED_DOMINATED_EXAMPLE,
 )
-
 @Composable
 internal fun EditControlsPreviewDynamic() {
     BrutusTheme(darkTheme = true) { EditControlsSpecimen() }

@@ -1,14 +1,20 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.pepperonas.brutus.ui.settings
 
 import android.Manifest
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import com.pepperonas.brutus.ui.theme.BrutusSwitch
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,41 +29,55 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
+import androidx.compose.material.icons.outlined.Backup
+import androidx.compose.material.icons.outlined.BeachAccess
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.TextFields
+import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,45 +87,46 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.pm.PackageInfoCompat
 import com.pepperonas.brutus.R
+import com.pepperonas.brutus.backup.AlarmBackup
+import com.pepperonas.brutus.backup.BackupManager
+import com.pepperonas.brutus.scheduler.AlarmActions
 import com.pepperonas.brutus.scheduler.Rescheduler
-import com.pepperonas.brutus.util.AlarmSound
-import com.pepperonas.brutus.util.AppSettings
-import com.pepperonas.brutus.util.SoundPreviewPlayer
-import kotlinx.coroutines.Dispatchers
+import com.pepperonas.brutus.ui.screens.SoundPickerSheet
+import com.pepperonas.brutus.ui.screens.SoundSelectorCard
+import com.pepperonas.brutus.ui.theme.BrutusSwitch
 import com.pepperonas.brutus.ui.theme.ThemeSettings
+import com.pepperonas.brutus.ui.theme.rememberReducedMotion
 import com.pepperonas.brutus.ui.theme.springPressed
 import com.pepperonas.brutus.ui.util.openUrl
 import com.pepperonas.brutus.update.UpdateCheckStore
 import com.pepperonas.brutus.update.UpdateScheduler
-import com.pepperonas.brutus.util.rememberBrutusHaptics
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import com.pepperonas.brutus.backup.AlarmBackup
-import com.pepperonas.brutus.backup.BackupManager
-import com.pepperonas.brutus.scheduler.AlarmActions
+import com.pepperonas.brutus.util.AlarmSound
+import com.pepperonas.brutus.util.AppSettings
+import com.pepperonas.brutus.util.SoundPreviewPlayer
 import com.pepperonas.brutus.util.VacationDates
 import com.pepperonas.brutus.util.VacationStore
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.runtime.LaunchedEffect
+import com.pepperonas.brutus.util.rememberBrutusHaptics
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
- * Settings & info, reached from the ⋮ menu of the alarm list. Same build as Flipper the Ripper's
- * settings: section title in the primary colour over a rounded card; About is the last section.
- * Slot [notificationExtras] lets later sections add rows without this screen knowing about them.
+ * Settings & info, reached from the top bar of the alarm list. Uses Material 3 Expressive
+ * collapsing LargeFlexibleTopAppBar and grouped segment cards with clear section icons.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -130,12 +151,14 @@ fun SettingsScreen(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            // Expressive large bar: big title at rest, collapses to a small bar on scroll.
             LargeFlexibleTopAppBar(
                 title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.settings_back))
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.settings_back),
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -152,9 +175,12 @@ fun SettingsScreen(
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
-                .padding(bottom = 24.dp),
+                .padding(bottom = 32.dp),
         ) {
-            SettingsSection(stringResource(R.string.settings_appearance)) {
+            SettingsSection(
+                title = stringResource(R.string.settings_appearance),
+                icon = Icons.Outlined.Palette,
+            ) {
                 item { ThemeModeRow() }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) item {
                     val dynamicOn by ThemeSettings.dynamicColorFlow(context).collectAsState(initial = false)
@@ -170,23 +196,33 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsSection(stringResource(R.string.settings_vacation)) {
+            SettingsSection(
+                title = stringResource(R.string.settings_vacation),
+                icon = Icons.Outlined.BeachAccess,
+            ) {
                 item { VacationRow(openPicker = openVacation, onPickerOpened = onVacationOpened) }
             }
 
             SettingsSection(
-                stringResource(R.string.settings_ringing),
+                title = stringResource(R.string.settings_ringing),
+                icon = Icons.AutoMirrored.Outlined.VolumeUp,
                 footer = stringResource(R.string.settings_ringing_calls_hint),
             ) {
                 item { CrescendoRow() }
                 item { RingLimitRow() }
             }
 
-            SettingsSection(stringResource(R.string.settings_sunrise)) {
+            SettingsSection(
+                title = stringResource(R.string.settings_sunrise),
+                icon = Icons.Outlined.WbSunny,
+            ) {
                 item { SunriseSoundRow() }
             }
 
-            SettingsSection(stringResource(R.string.settings_notifications)) {
+            SettingsSection(
+                title = stringResource(R.string.settings_notifications),
+                icon = Icons.Outlined.Notifications,
+            ) {
                 item { UpcomingLeadRow() }
                 item {
                     UpdateCheckRow()
@@ -194,11 +230,17 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsSection(stringResource(R.string.settings_backup)) {
+            SettingsSection(
+                title = stringResource(R.string.settings_backup),
+                icon = Icons.Outlined.Backup,
+            ) {
                 item { BackupRow(snackbar) }
             }
 
-            SettingsSection(stringResource(R.string.settings_about)) {
+            SettingsSection(
+                title = stringResource(R.string.settings_about),
+                icon = Icons.Outlined.Info,
+            ) {
                 item { AboutSection(onOpenFailed = ::reportOpenFailed) }
             }
         }
@@ -208,16 +250,30 @@ fun SettingsScreen(
 @Composable
 private fun SettingsSection(
     title: String,
+    icon: ImageVector? = null,
     footer: String? = null,
     build: SettingsGroup.() -> Unit,
 ) {
     val items = SettingsGroup().apply(build).items
-    Text(
-        title,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 24.dp, bottom = 12.dp),
-    )
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(top = 24.dp, bottom = 10.dp, start = 4.dp),
+    ) {
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
     // M3 Expressive grouped list: every row is its own segment, 2 dp apart; the group's outer
     // corners are large, the seams between segments small.
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -236,7 +292,7 @@ private fun SettingsSection(
             footer,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
         )
     }
 }
@@ -268,6 +324,7 @@ internal fun segmentShape(index: Int, count: Int): androidx.compose.ui.graphics.
 private fun ThemeModeRow() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val haptics = rememberBrutusHaptics()
     val mode by ThemeSettings.modeFlow(context).collectAsState(initial = ThemeSettings.Mode.SYSTEM)
     val options = listOf(
         ThemeSettings.Mode.SYSTEM to R.string.settings_theme_system,
@@ -275,53 +332,82 @@ private fun ThemeModeRow() {
         ThemeSettings.Mode.DARK to R.string.settings_theme_dark,
     )
     Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.bodyLarge)
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(10.dp))
     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
         options.forEachIndexed { index, (value, label) ->
             SegmentedButton(
                 selected = mode == value,
-                onClick = { scope.launch { ThemeSettings.setMode(context, value) } },
+                onClick = {
+                    haptics.tick()
+                    scope.launch { ThemeSettings.setMode(context, value) }
+                },
                 shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                label = { Text(stringResource(label)) },
+                label = { Text(stringResource(label), maxLines = 1) },
             )
         }
     }
 }
 
-/** What the Sunrise pre-alarm plays. Tapping a chip picks it and previews it; leaving stops the preview. */
-@OptIn(ExperimentalLayoutApi::class)
+/** What the Sunrise pre-alarm plays — compact card + categorized sound sheet. */
 @Composable
 private fun SunriseSoundRow() {
     val context = LocalContext.current
     var selected by remember { mutableStateOf(AppSettings.sunriseSound(context)) }
     val preview = remember { SoundPreviewPlayer(context) }
-    com.pepperonas.brutus.ui.util.StopWhenHidden { preview.stop() }
-    Text(stringResource(R.string.settings_sunrise_sound), style = MaterialTheme.typography.bodyLarge)
+    var showSheet by remember { mutableStateOf(false) }
+    var previewPlaying by remember { mutableStateOf(false) }
+
+    LaunchedEffect(previewPlaying) {
+        if (previewPlaying) {
+            delay(SoundPreviewPlayer.PREVIEW_MS)
+            previewPlaying = false
+        }
+    }
+    com.pepperonas.brutus.ui.util.StopWhenHidden {
+        previewPlaying = false
+        preview.stop()
+    }
+
     Text(
         stringResource(R.string.settings_sunrise_sound_hint),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Spacer(Modifier.height(8.dp))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        AlarmSound.sunriseSounds().forEach { snd ->
-            FilterChip(
-                selected = selected == snd,
-                onClick = {
-                    selected = snd
-                    AppSettings.setSunriseSound(context, snd)
-                    preview.audition(snd)
-                },
-                label = { Text(stringResource(snd.labelRes)) },
-            )
-        }
-    }
-    Text(
-        stringResource(selected.descriptionRes),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    Spacer(Modifier.height(12.dp))
+    SoundSelectorCard(
+        title = stringResource(R.string.settings_sunrise_sound),
+        selected = selected,
+        isPlaying = previewPlaying,
+        onOpenPicker = {
+            previewPlaying = false
+            preview.stop()
+            showSheet = true
+        },
+        onTogglePreview = {
+            if (previewPlaying) {
+                previewPlaying = false
+                preview.stop()
+            } else {
+                previewPlaying = true
+                preview.audition(selected)
+            }
+        },
     )
-    TextButton(onClick = { preview.stop() }) { Text(stringResource(R.string.settings_sunrise_stop_preview)) }
+
+    if (showSheet) {
+        SoundPickerSheet(
+            title = stringResource(R.string.settings_sunrise_sound),
+            sounds = AlarmSound.sunriseSounds(),
+            selected = selected,
+            onSelect = { snd ->
+                selected = snd
+                AppSettings.setSunriseSound(context, snd)
+            },
+            onPreview = { snd -> preview.audition(snd) },
+            onStopPreview = { preview.stop() },
+            onDismiss = { showSheet = false },
+        )
+    }
 }
 
 /**
@@ -334,6 +420,7 @@ private fun BackupRow(snackbar: SnackbarHostState) {
     val app = context.applicationContext
     val scope = rememberCoroutineScope()
     val res = context.resources
+    val haptics = rememberBrutusHaptics()
     fun say(text: String) = scope.launch { snackbar.showSnackbar(text) }
 
     val exporter = rememberLauncherForActivityResult(
@@ -356,7 +443,6 @@ private fun BackupRow(snackbar: SnackbarHostState) {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val text = app.contentResolver.openInputStream(uri)!!.use { input ->
-                        // A backup is a few kilobytes; refuse to read a huge file into memory.
                         val bytes = input.readNBytesCompat(BACKUP_MAX_BYTES + 1)
                         require(bytes.size <= BACKUP_MAX_BYTES) { "too large" }
                         String(bytes)
@@ -376,11 +462,19 @@ private fun BackupRow(snackbar: SnackbarHostState) {
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         Button(
-            onClick = { exporter.launch(AlarmBackup.suggestedFileName(System.currentTimeMillis())) },
+            onClick = {
+                haptics.tap()
+                exporter.launch(AlarmBackup.suggestedFileName(System.currentTimeMillis()))
+            },
+            shape = MaterialTheme.shapes.large,
             modifier = Modifier.weight(1f),
         ) { Text(stringResource(R.string.settings_backup_export)) }
-        androidx.compose.material3.OutlinedButton(
-            onClick = { importer.launch(arrayOf(AlarmBackup.MIME_TYPE, "text/plain", "application/octet-stream")) },
+        OutlinedButton(
+            onClick = {
+                haptics.tap()
+                importer.launch(arrayOf(AlarmBackup.MIME_TYPE, "text/plain", "application/octet-stream"))
+            },
+            shape = MaterialTheme.shapes.large,
             modifier = Modifier.weight(1f),
         ) { Text(stringResource(R.string.settings_backup_import)) }
     }
@@ -410,8 +504,7 @@ internal fun importSummary(res: android.content.res.Resources, r: BackupManager.
 }
 
 /**
- * Vacation mode: pick the last day off; no alarm rings before the day after. The quick-settings
- * tile and the launcher shortcut land here with [openPicker] set.
+ * Vacation mode: pick the last day off; no alarm rings before the day after.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -419,6 +512,8 @@ private fun VacationRow(openPicker: Boolean, onPickerOpened: () -> Unit) {
     val context = LocalContext.current
     val app = context.applicationContext
     val scope = rememberCoroutineScope()
+    val haptics = rememberBrutusHaptics()
+    val reduced = rememberReducedMotion()
     val tick by VacationStore.changes(context).collectAsState(initial = -1)
     val pausedUntil = remember(tick) { VacationStore.pausedUntil(context) }
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -429,29 +524,53 @@ private fun VacationRow(openPicker: Boolean, onPickerOpened: () -> Unit) {
         }
     }
 
+    val statusColor by animateColorAsState(
+        targetValue = if (pausedUntil != null) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = if (reduced) snap() else MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "vacationStatusColor",
+    )
+
     Text(
         if (pausedUntil != null) {
             stringResource(R.string.settings_vacation_active, VacationDates.format(pausedUntil - 1))
         } else {
             stringResource(R.string.settings_vacation_hint)
         },
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = if (pausedUntil != null) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
+        color = statusColor,
     )
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        Button(onClick = { picking = true }, modifier = Modifier.weight(1f)) {
+        Button(
+            onClick = {
+                haptics.tap()
+                picking = true
+            },
+            shape = MaterialTheme.shapes.large,
+            modifier = Modifier.weight(1f),
+        ) {
             Text(
                 stringResource(
                     if (pausedUntil != null) R.string.settings_vacation_change else R.string.settings_vacation_start
-                )
+                ),
+                maxLines = 1,
             )
         }
-        if (pausedUntil != null) {
-            androidx.compose.material3.OutlinedButton(
-                onClick = { scope.launch(Dispatchers.IO) { AlarmActions.resumeFromVacation(app) } },
-                modifier = Modifier.weight(1f),
-            ) { Text(stringResource(R.string.vacation_resume)) }
+        AnimatedVisibility(
+            visible = pausedUntil != null,
+            enter = expandHorizontally(MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+            exit = shrinkHorizontally(MaterialTheme.motionScheme.fastSpatialSpec()) +
+                fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+        ) {
+            OutlinedButton(
+                onClick = {
+                    haptics.tap()
+                    scope.launch(Dispatchers.IO) { AlarmActions.resumeFromVacation(app) }
+                },
+                shape = MaterialTheme.shapes.large,
+            ) { Text(stringResource(R.string.vacation_resume), maxLines = 1) }
         }
     }
 
@@ -471,6 +590,7 @@ private fun VacationRow(openPicker: Boolean, onPickerOpened: () -> Unit) {
                     onClick = {
                         val picked = state.selectedDateMillis ?: return@TextButton
                         picking = false
+                        haptics.success()
                         scope.launch(Dispatchers.IO) {
                             AlarmActions.pauseThrough(app, VacationDates.fromPickerMillis(picked))
                         }
@@ -483,7 +603,6 @@ private fun VacationRow(openPicker: Boolean, onPickerOpened: () -> Unit) {
         ) {
             DatePicker(
                 state = state,
-                // The default headline ("Selected date" / "Ausgewähltes Datum") is cut off in German.
                 headline = {
                     Text(
                         state.selectedDateMillis
@@ -515,14 +634,19 @@ private fun OptionRow(
     label: @Composable (Int) -> String,
     onSelect: (Int) -> Unit,
 ) {
+    val haptics = rememberBrutusHaptics()
     Text(title, style = MaterialTheme.typography.bodyLarge)
+    Spacer(Modifier.height(2.dp))
     Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(10.dp))
     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
         options.forEachIndexed { index, value ->
             SegmentedButton(
                 selected = selected == value,
-                onClick = { onSelect(value) },
+                onClick = {
+                    haptics.tick()
+                    onSelect(value)
+                },
                 shape = SegmentedButtonDefaults.itemShape(index, options.size),
                 label = { Text(label(value), maxLines = 1) },
             )
@@ -575,20 +699,23 @@ private fun RingLimitRow() {
 private fun UpcomingLeadRow() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val haptics = rememberBrutusHaptics()
     var lead by remember { mutableStateOf(AppSettings.upcomingLeadMinutes(context)) }
     Text(stringResource(R.string.settings_upcoming), style = MaterialTheme.typography.bodyLarge)
+    Spacer(Modifier.height(2.dp))
     Text(
         stringResource(R.string.settings_upcoming_hint),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(10.dp))
     val options = AppSettings.UPCOMING_LEAD_OPTIONS
     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
         options.forEachIndexed { index, minutes ->
             SegmentedButton(
                 selected = lead == minutes,
                 onClick = {
+                    haptics.tick()
                     lead = minutes
                     AppSettings.setUpcomingLeadMinutes(context, minutes)
                     scope.launch(Dispatchers.IO) { Rescheduler.rescheduleAll(context.applicationContext) }
@@ -612,7 +739,6 @@ private fun UpdateCheckRow() {
     val haptics = rememberBrutusHaptics()
     val tick by UpdateCheckStore.changes(context).collectAsState(initial = -1)
     val on = remember(tick) { UpdateCheckStore.isEnabled(context) }
-    // Asked only when the user switches the check on — the in-app banner works without it.
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     SwitchRow(
         title = stringResource(R.string.alarm_list_update_check),
@@ -634,19 +760,24 @@ private fun needsNotificationPermission(context: Context): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
         PackageManager.PERMISSION_GRANTED
 
-/** A whole-row toggle: the row is the touch target, the switch only shows the state. */
+/** A whole-row toggle with proper Role.Switch semantics per M3 accessibility guidelines. */
 @Composable
 internal fun SwitchRow(title: String, hint: String?, checked: Boolean, onToggle: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clickable(onClick = onToggle),
+            .toggleable(
+                value = checked,
+                role = Role.Switch,
+                onValueChange = { onToggle() },
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (hint != null) {
+                Spacer(Modifier.height(2.dp))
                 Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -656,8 +787,7 @@ internal fun SwitchRow(title: String, hint: String?, checked: Boolean, onToggle:
 }
 
 /**
- * About: who made the app, where it lives, under which licences — and a way to say thanks. Every
- * fact comes from [AboutLinks] or the installed package; nothing here is typed by hand.
+ * About: who made the app, where it lives, under which licences — and a way to say thanks.
  */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -671,17 +801,16 @@ private fun AboutSection(onOpenFailed: () -> Unit) {
 
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Box(Modifier.size(56.dp).clip(CircleShape), contentAlignment = Alignment.Center) {
-            // The launcher monogram, drawn on its own background — same mark as the website.
             Icon(
                 painterResource(R.drawable.ic_launcher_background),
                 contentDescription = null,
-                tint = androidx.compose.ui.graphics.Color.Unspecified,
+                tint = Color.Unspecified,
                 modifier = Modifier.size(56.dp),
             )
             Icon(
                 painterResource(R.drawable.ic_launcher_foreground),
                 contentDescription = null,
-                tint = androidx.compose.ui.graphics.Color.Unspecified,
+                tint = Color.Unspecified,
                 modifier = Modifier.size(56.dp),
             )
         }
@@ -724,11 +853,15 @@ private fun AboutSection(onOpenFailed: () -> Unit) {
     Button(
         onClick = { open(AboutLinks.donateUrl()) },
         interactionSource = donateInteraction,
+        shape = MaterialTheme.shapes.large,
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.tertiaryContainer,
             contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
         ),
-        modifier = Modifier.fillMaxWidth().height(52.dp).springPressed(donateInteraction),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .springPressed(donateInteraction),
     ) {
         Icon(Icons.Outlined.Favorite, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
         Spacer(Modifier.size(ButtonDefaults.IconSpacing))

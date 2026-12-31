@@ -72,6 +72,9 @@
     <string name="about_open_failed">Keine App kann diesen Link öffnen.</string>
     <string name="alarm_card_copy">Kopieren</string>
     <string name="alarm_card_delete">Löschen</string>
+    <string name="alarm_card_test">Alarm testen</string>
+    <string name="alarm_card_more">Alarm-Optionen</string>
+    <string name="alarm_card_next_badge">Nächster</string>
     <!-- Datum unter dem Countdown, z. B. „Mo, 17. Aug, 06:30“ -->
     <string name="format_next_alarm_date">EEE, d. MMM, HH:mm</string>
 
@@ -87,9 +90,9 @@
     <!-- Info-Chips auf der Alarm-Karte -->
     <string name="chip_ultra_hardcore">ULTRA HC</string>
     <string name="chip_hardcore">HARDCORE</string>
-    <string name="chip_sunrise">☀ Sunrise</string>
+    <string name="chip_sunrise">Sunrise</string>
     <string name="chip_snooze">Snooze %1$dm</string>
-    <string name="chip_sound">♪ %1$s</string>
+    <string name="chip_sound">%1$s</string>
 
     <!-- ===================== Zuverlässigkeits-Banner ===================== -->
     <string name="banner_exact_alarm_title">Exakte Alarme deaktiviert</string>
@@ -115,9 +118,20 @@
     <string name="edit_title_edit">Alarm bearbeiten</string>
     <string name="edit_label">Bezeichnung</string>
     <string name="edit_repeat">Wiederholen</string>
+    <string name="edit_repeat_weekdays">Werktags</string>
+    <string name="edit_repeat_weekend">Wochenende</string>
+    <string name="edit_repeat_everyday">Täglich</string>
     <string name="edit_sound">Wecker-Sound</string>
     <string name="edit_sound_hint">%1$s — Tippe zum Vorhören</string>
     <string name="edit_stop_preview">Vorschau stoppen</string>
+    <string name="sound_picker_title">Klang wählen</string>
+    <string name="sound_category_all">Alle</string>
+    <string name="sound_category_harsh">Intensiv</string>
+    <string name="sound_category_gentle">Sanft</string>
+    <string name="sound_preview_play">Klang vorhören</string>
+    <string name="sound_preview_stop">Vorschau stoppen</string>
+    <string name="sound_playing">Wird abgespielt…</string>
+    <string name="edit_challenge_min_one">Mindestens ein Weckmodus muss aktiv bleiben</string>
     <string name="edit_time_keyboard">Uhrzeit per Tastatur eingeben</string>
     <string name="edit_time_dial">Uhrzeit am Zifferblatt wählen</string>
     <string name="edit_modes">Weckmodi (kombinierbar)</string>
@@ -230,6 +244,13 @@
     <string name="world_no_matches">Keine Treffer</string>
     <string name="world_removed">Zeitzone entfernt</string>
     <string name="world_region_offset">%1$s  ·  UTC%2$s</string>
+    <string name="world_local_time">Lokal · %1$s</string>
+    <string name="world_diff_same">Gleiche Zeit</string>
+    <string name="world_diff_hours">%1$s Std.</string>
+    <string name="world_day_tomorrow">Morgen</string>
+    <string name="world_day_yesterday">Gestern</string>
+    <string name="world_popular">Beliebte Städte</string>
+    <string name="world_clear_search">Suche leeren</string>
     <!-- Datum unter einer Weltuhr-Stadt, z. B. „Mo, 17. Aug“ -->
     <string name="format_world_clock_date">EEE, d. MMM</string>
 
@@ -241,6 +262,11 @@
     <string name="stopwatch_stop">Stopp</string>
     <string name="stopwatch_lap_number">Runde %1$d</string>
     <string name="stopwatch_reset_undo">Stoppuhr zurückgesetzt</string>
+    <string name="stopwatch_col_lap">Runde</string>
+    <string name="stopwatch_col_split">Zwischenzeit</string>
+    <string name="stopwatch_col_total">Gesamt</string>
+    <string name="stopwatch_fastest">Schnellste</string>
+    <string name="stopwatch_slowest">Langsamste</string>
 
     <!-- ===================== Timer ===================== -->
     <string name="timer_title">Timer</string>
@@ -259,6 +285,9 @@
     <string name="action_increase">%1$s erhöhen</string>
     <string name="action_decrease">%1$s verringern</string>
     <string name="timer_cancelled">Timer abgebrochen</string>
+    <string name="timer_add_minute">+1 Min.</string>
+    <string name="timer_status_paused">Pausiert</string>
+    <string name="timer_status_finished">Zeit ist um!</string>
 
     <!-- ===================== Countdown-Kopfzeile ===================== -->
     <plurals name="countdown_days">

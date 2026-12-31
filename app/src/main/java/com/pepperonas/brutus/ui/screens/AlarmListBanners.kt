@@ -79,11 +79,14 @@ internal fun FullScreenIntentBanner(onFix: () -> Unit) {
 /** A banner that slides in and out on the theme's springs instead of making the list jump. */
 @Composable
 internal fun ColumnScope.BannerSlot(visible: Boolean, content: @Composable () -> Unit) {
+    val reduced = com.pepperonas.brutus.ui.theme.rememberReducedMotion()
     AnimatedVisibility(
         visible = visible,
-        enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
+        enter = if (reduced) fadeIn(MaterialTheme.motionScheme.fastEffectsSpec())
+        else expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
             fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
-        exit = shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec()) +
+        exit = if (reduced) fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
+        else shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec()) +
             fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
     ) {
         Column {

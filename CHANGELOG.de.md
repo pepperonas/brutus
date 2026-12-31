@@ -4,6 +4,47 @@
 
 Alle nennenswerten Änderungen an Brutus stehen hier. Versionen folgen [SemVer](https://semver.org).
 
+## [2.8.0] — 2026-12-31 · Material 3 Expressive GUI-, Klang-Picker- & Animations-Optimierung
+
+### Neu
+- **Kategorisierter Klang-Picker** (`SoundPickerSheet`): ersetzt die langen Inline-Chip-Wände im
+  Alarm-Editor, Timer und den Sunrise-Einstellungen durch eine kompakte `SoundSelectorCard` mit direkter
+  Play/Stop-Vorschau sowie ein Bottom-Sheet mit **Alle / Intensiv / Sanft**-Filter, Beschreibungen und
+  Equalizer-Anzeige.
+- **Adaptive Navigation:** `NavigationRail` auf breiten Bildschirmen ab `600 dp` (Tablets, Foldables,
+  Querformat), automatisches Ausblenden der Bottom-Bar in den Einstellungen sowie Live-Badges auf den
+  Timer- und Stoppuhr-Tabs bei aktivem Hintergrundlauf.
+- **Alarm-Editor:** Live-Countdown-Vorschau im Header, 1-Tap-Wochentags-Presets (**Werktags / Wochenende /
+  Täglich**), volle `48 dp` Touch-Ziele, Schließen-Button im Header und Schutz gegen das Abwählen des
+  letzten aktiven Weckmodus.
+- **Alarmkarten:** **Alarm testen**, Kopieren und Löschen sicher im `⋮`-Kartenmenü (weg vom
+  Ein/Aus-Schalter), animiertes **„Nächster“**-Badge, einheitliche Material-Icons in den Info-Chips und
+  kompaktere Einmal-Wecker ohne leere 7-Tage-Leiste.
+- **Timer:** **+1 Min.**-Schnellbutton während Lauf und Pause, Pausiert/Fertig-Badge, sanft abflachende
+  Welle bei Pause, `:`-Trennzeichen im Setup und hervorgehobene aktive Preset-Chips.
+- **Stoppuhr:** umlaufender 60-Sekunden-Ring (kompaktiert sich bei Runden), animierte Spaltenköpfe
+  (**Runde / Zwischenzeit / Gesamt**) und **Schnellste / Langsamste**-Markierung ab zwei Runden.
+- **Weltuhr:** lokale Zeit im Header, relative Zeitdifferenz-Badges (`+7 Std.`, `Gleiche Zeit`,
+  `Morgen`/`Gestern`), Wisch-Löschen mit Rückgängig, einheitlicher FAB sowie beliebte Städte, Live-Uhrzeiten
+  und Such-Löschen-Button in der Zeitzonen-Suche.
+
+### Geändert
+- **Edge-to-Edge-Systemleisten:** Kontrast von Status- und Navigationsleisten-Icons folgt jetzt der
+  In-App-Designwahl (Hell/Dunkel), nicht nur dem System-Theme.
+- **Animationen & Übergänge:** durchgehende M3-Expressive-Übergänge (Countdown-Header, Editor-Sektionen,
+  Timer Setup ↔ Ring, Challenge-Kette mit morphenden Fortschritts-Pillen und Erfolgs-Häkchen,
+  Mathe-Aufgabenwechsel, QR-Scan-Strahl, kontinuierlicher Sunrise-Verlauf, UHC-Erfolgszustand) — durchgängig
+  mit Unterstützung für „Animationen entfernen“.
+- **Barrierefreiheit & Haptik:** `Role.Switch`-Semantik für ganze Schalter-Zeilen in Einstellungen und
+  Editor, saubere Snackbar-Platzierung über FABs via `Scaffold`, Abschnitts-Icons in den Einstellungen und
+  feinere `tick()`-/`reject()`-Haptik.
+
+### Behoben
+- **QR-Challenge-Kameravorschau:** sauber auf die abgerundete Sucher-Form (`extraLarge`) beschnitten;
+  Fehlermeldung bei falschem QR-Code blendet sich automatisch wieder aus.
+- **Schritt-Challenge:** Schutz gegen doppeltes Abschließen sowie Sprung-Animation und Haptik analog zur
+  Schüttel-Challenge ergänzt.
+
 ## [2.7.0] — 2026-12-07 · Tippbarer Timer, stille Vorschau, Material 3 Expressive
 
 ### Neu

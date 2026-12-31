@@ -1,16 +1,20 @@
 package com.pepperonas.brutus.ui.alarm
 
-import com.pepperonas.brutus.util.rememberBrutusHaptics
-import com.pepperonas.brutus.ui.theme.mathProblem
-import com.pepperonas.brutus.ui.theme.rememberReducedMotion
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.Animatable
 import android.content.res.Configuration
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,15 +45,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.pepperonas.brutus.ui.theme.BrutusTheme
-import com.pepperonas.brutus.util.ChallengeDifficulty
-import kotlin.random.Random
-import androidx.compose.ui.res.stringResource
 import com.pepperonas.brutus.R
+import com.pepperonas.brutus.ui.theme.BrutusTheme
+import com.pepperonas.brutus.ui.theme.mathProblem
+import com.pepperonas.brutus.ui.theme.rememberReducedMotion
+import com.pepperonas.brutus.util.ChallengeDifficulty
+import com.pepperonas.brutus.util.rememberBrutusHaptics
+import kotlin.random.Random
 
 data class MathProblem(val a: Int, val b: Int, val operator: Char) {
     val answer: Int = when (operator) {
@@ -62,7 +71,6 @@ data class MathProblem(val a: Int, val b: Int, val operator: Char) {
 
 fun generateProblem(difficulty: Int): MathProblem = when (difficulty) {
     ChallengeDifficulty.MATH_EASY -> {
-        // Addition and subtraction with single/low-double digits — must remain ≥ 0.
         val ops = listOf('+', '-')
         val op = ops.random()
         if (op == '-') {
@@ -74,8 +82,7 @@ fun generateProblem(difficulty: Int): MathProblem = when (difficulty) {
         }
     }
     ChallengeDifficulty.MATH_BRUTAL -> {
-        // Two-digit multiplication or very large additions/subtractions.
-        val ops = listOf('+', '-', '*', '*') // bias towards multiplication
+        val ops = listOf('+', '-', '*', '*')
         when (val op = ops.random()) {
             '*' -> MathProblem(Random.nextInt(11, 30), Random.nextInt(11, 30), op)
             '-' -> {
@@ -87,7 +94,6 @@ fun generateProblem(difficulty: Int): MathProblem = when (difficulty) {
         }
     }
     else -> {
-        // Legacy "hard" generator (the previous default).
         val ops = listOf('+', '-', '*')
         when (val op = ops.random()) {
             '*' -> MathProblem(Random.nextInt(10, 50), Random.nextInt(2, 20), op)
@@ -102,10 +108,11 @@ fun generateProblem(difficulty: Int): MathProblem = when (difficulty) {
 }
 
 /**
- * Math gate with its own on-screen keypad — no system keyboard popping over
- * the alarm (and no autocorrect nonsense at 6 a.m.). Every key morphs slightly
- * squarer under the finger; the confirm key sits on primary.
+ * Math gate with its own on-screen keypad — no system keyboard popping over the alarm.
+ * Every key morphs squarer under the finger with crisp tick haptics; solved problems slide cleanly
+ * to the next; wrong answers wobble with reject haptics.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MathChallenge(
     totalRequired: Int = 3,
@@ -119,13 +126,11 @@ fun MathChallenge(
     val haptics = rememberBrutusHaptics()
     val reducedMotion = rememberReducedMotion()
 
-    // A wrong answer shakes the readout like a head saying no: the field is kicked sideways and a
-    // lightly damped spring lets it wobble back. Deliberately bouncier than the theme's springs.
     var wrongCount by remember { mutableIntStateOf(0) }
     val wobble = remember { Animatable(0f) }
     LaunchedEffect(wrongCount) {
         if (wrongCount == 0) return@LaunchedEffect
-        haptics.warn()
+        haptics.reject()
         if (reducedMotion) return@LaunchedEffect
         wobble.snapTo(0f)
         wobble.animateTo(
@@ -137,6 +142,7 @@ fun MathChallenge(
 
     val submit: () -> Unit = {
         if (userInput.toIntOrNull() == problem.answer) {
+            haptics.success()
             solvedCount++
             userInput = ""
             showError = false
@@ -149,17 +155,31 @@ fun MathChallenge(
         }
     }
 
+    val readoutBg by animateColorAsState(
+        targetValue = if (showError) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f)
+        else Color.White.copy(alpha = 0.08f),
+        animationSpec = if (reducedMotion) snap() else MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "mathReadoutBg",
+    )
+    val readoutBorder by animateColorAsState(
+        targetValue = if (showError) MaterialTheme.colorScheme.error
+        else if (userInput.isNotEmpty()) Color.White.copy(alpha = 0.25f)
+        else Color.Transparent,
+        animationSpec = if (reducedMotion) snap() else MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "mathReadoutBorder",
+    )
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 32.dp, vertical = 16.dp),
+            .padding(horizontal = 24.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(
             text = stringResource(R.string.math_title),
             style = MaterialTheme.typography.headlineMedium,
-            color = Color.White
+            color = Color.White,
         )
 
         Spacer(modifier = Modifier.height(4.dp))
@@ -167,22 +187,37 @@ fun MathChallenge(
         Text(
             text = stringResource(
                 R.string.math_progress,
-                solvedCount + 1,
+                minOf(solvedCount + 1, totalRequired),
                 totalRequired,
-                stringResource(ChallengeDifficulty.mathLabel(difficulty))
+                stringResource(ChallengeDifficulty.mathLabel(difficulty)),
             ),
             style = MaterialTheme.typography.bodyLarge,
-            color = Color.White.copy(alpha = 0.7f)
+            color = Color.White.copy(alpha = 0.7f),
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = problem.display,
-            style = MaterialTheme.typography.mathProblem,
-            color = Color.White,
-            textAlign = TextAlign.Center
-        )
+        val slideSpec = MaterialTheme.motionScheme.fastSpatialSpec<IntOffset>()
+        val fadeSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+        AnimatedContent(
+            targetState = problem,
+            transitionSpec = {
+                if (reducedMotion) {
+                    fadeIn(fadeSpec) togetherWith fadeOut(fadeSpec)
+                } else {
+                    (slideInHorizontally(slideSpec) { it / 3 } + fadeIn(fadeSpec)) togetherWith
+                        (slideOutHorizontally(slideSpec) { -it / 3 } + fadeOut(fadeSpec))
+                }
+            },
+            label = "mathProblemSlide",
+        ) { currentProblem ->
+            Text(
+                text = currentProblem.display,
+                style = MaterialTheme.typography.mathProblem,
+                color = Color.White,
+                textAlign = TextAlign.Center,
+            )
+        }
 
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -190,18 +225,20 @@ fun MathChallenge(
         Box(
             modifier = Modifier
                 .graphicsLayer { translationX = wobble.value }
-                .fillMaxWidth(0.6f)
-                .background(
-                    Color.White.copy(alpha = 0.08f),
-                    MaterialTheme.shapes.medium
-                )
+                .fillMaxWidth(0.62f)
+                .background(readoutBg, MaterialTheme.shapes.medium)
+                .border(1.5.dp, readoutBorder, MaterialTheme.shapes.medium)
                 .padding(vertical = 10.dp),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = userInput.ifEmpty { " " },
+                text = userInput.ifEmpty { "—" },
                 style = MaterialTheme.typography.displaySmall,
-                color = if (showError) MaterialTheme.colorScheme.error else Color.White,
+                color = when {
+                    showError -> MaterialTheme.colorScheme.error
+                    userInput.isEmpty() -> Color.White.copy(alpha = 0.28f)
+                    else -> Color.White
+                },
             )
         }
 
@@ -209,17 +246,23 @@ fun MathChallenge(
             text = if (showError) stringResource(R.string.math_wrong) else " ",
             color = MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = 6.dp, bottom = 6.dp)
+            modifier = Modifier.padding(top = 6.dp, bottom = 6.dp),
         )
 
         NumberPad(
             onDigit = { d ->
                 if (userInput.length < 7) {
+                    haptics.tick()
                     userInput += d
                     showError = false
                 }
             },
-            onBackspace = { userInput = userInput.dropLast(1) },
+            onBackspace = {
+                if (userInput.isNotEmpty()) {
+                    haptics.tick()
+                    userInput = userInput.dropLast(1)
+                }
+            },
             onSubmit = submit,
             submitEnabled = userInput.isNotEmpty(),
         )
@@ -235,12 +278,12 @@ private fun NumberPad(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         listOf("123", "456", "789").forEach { rowKeys ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 rowKeys.forEach { key ->
                     KeypadButton(
@@ -254,7 +297,7 @@ private fun NumberPad(
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             KeypadButton(modifier = Modifier.weight(1f), onClick = onBackspace) {
                 Icon(
@@ -286,18 +329,17 @@ private fun KeypadButton(
     primary: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    val reduced = rememberReducedMotion()
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val corner by animateDpAsState(
         targetValue = if (pressed) 10.dp else 22.dp,
-        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-        label = "keyCorner"
+        animationSpec = if (reduced) snap() else MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "keyCorner",
     )
     val colors = if (primary) {
         ButtonDefaults.buttonColors()
     } else {
-        // Tonal keys on the black alarm gradient — the theme's tonal
-        // containers would vanish here, so keys use translucent white.
         ButtonDefaults.buttonColors(
             containerColor = Color.White.copy(alpha = 0.1f),
             contentColor = Color.White,
@@ -318,8 +360,6 @@ private fun KeypadButton(
     }
 }
 
-// Alarm surfaces are pinned dark by design (black/red brand gradient),
-// so there is no light variant to preview.
 @Preview(name = "Math keypad", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true, backgroundColor = 0xFF000000)
 @Composable
 private fun MathChallengePreview() {

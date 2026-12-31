@@ -3,14 +3,19 @@
 package com.pepperonas.brutus
 
 import android.app.KeyguardManager
-import com.pepperonas.brutus.ui.theme.sunriseClock
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,13 +25,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -36,9 +46,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -46,6 +57,9 @@ import androidx.compose.ui.unit.sp
 import com.pepperonas.brutus.data.AlarmDatabase
 import com.pepperonas.brutus.scheduler.AlarmScheduler
 import com.pepperonas.brutus.ui.theme.BrutusTheme
+import com.pepperonas.brutus.ui.theme.rememberReducedMotion
+import com.pepperonas.brutus.ui.theme.springPressed
+import com.pepperonas.brutus.ui.theme.sunriseClock
 import com.pepperonas.brutus.util.AppSettings
 import com.pepperonas.brutus.util.SoundPreviewPlayer
 import kotlinx.coroutines.CoroutineScope
@@ -55,19 +69,10 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import androidx.compose.ui.res.stringResource
-import com.pepperonas.brutus.R
 
 /**
  * Pre-alarm "Sunrise" — fires up to [AlarmScheduler.SUNRISE_LEAD_MIN] minutes before
- * the main alarm. Ramps screen brightness from 0 to 1 over the lead window and plays
- * the gentle sound chosen in Settings (default: the sunrise pad) at gradually rising amplitude.
- * Has no challenges, no Hardcore guard, and no foreground service — the actual alarm is a separate
- * registration that fires on time regardless of whether this activity is open.
- *
- * "Wecker stoppen" cancels the upcoming main alarm too (handy if the user is
- * already up and doesn't want the brutal wake-up). "Schon wach" just closes
- * the sunrise screen, the main alarm remains armed.
+ * the main alarm. Smoothly ramps screen brightness and dawn gradient from 0 to 1.
  */
 class SunriseActivity : ComponentActivity() {
 
@@ -87,8 +92,6 @@ class SunriseActivity : ComponentActivity() {
             it.play(AppSettings.sunriseSound(this))
         }
 
-        // Hidden until the alarm is known: a Hardcore alarm must not be switched off with one tap
-        // ten minutes early — that would defeat the point of the challenge.
         val canStopMain = mutableStateOf(false)
         CoroutineScope(Dispatchers.IO).launch {
             val alarm = AlarmDatabase.getInstance(applicationContext).alarmDao().getById(alarmId)
@@ -102,12 +105,9 @@ class SunriseActivity : ComponentActivity() {
                         mainTriggerAt = mainTriggerAt,
                         canStopMain = canStopMain.value,
                         onSkip = { finish() },
-                        // The real alarm takes over now — the chime must not keep playing under it.
                         onMainTime = { finish() },
                         onCancelMain = {
                             if (alarmId != -1L) {
-                                // Disable the alarm entirely — same effect as toggling it off
-                                // in the list. Repeating alarms can be re-enabled from there.
                                 CoroutineScope(Dispatchers.IO).launch {
                                     val dao = AlarmDatabase.getInstance(applicationContext).alarmDao()
                                     val alarm = dao.getById(alarmId)
@@ -172,18 +172,18 @@ private fun SunriseScreen(
     onCancelMain: () -> Unit,
     onBrightnessChange: (Float) -> Unit,
 ) {
-    val context = LocalContext.current
     val totalMs = AlarmScheduler.SUNRISE_LEAD_MIN * 60_000L
     val startedAt = remember { System.currentTimeMillis() }
-    var progress by remember { mutableFloatStateOf(0f) }
+    var rawProgress by remember { mutableFloatStateOf(0f) }
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val reduced = rememberReducedMotion()
 
     LaunchedEffect(Unit) {
         while (true) {
             nowMillis = System.currentTimeMillis()
             val elapsed = (nowMillis - startedAt).coerceAtLeast(0L)
-            progress = (elapsed.toFloat() / totalMs).coerceIn(0f, 1f)
-            onBrightnessChange(progress)
+            rawProgress = (elapsed.toFloat() / totalMs).coerceIn(0f, 1f)
+            onBrightnessChange(rawProgress)
             if (mainTriggerAt > 0L && nowMillis >= mainTriggerAt) {
                 onMainTime()
                 break
@@ -192,23 +192,30 @@ private fun SunriseScreen(
         }
     }
 
-    // Background gradient warms up from black to dawn-orange as progress grows.
-    val warmth = progress
-    val bgTop = Color(
-        red = 0.05f + 0.9f * warmth,
-        green = 0.03f + 0.45f * warmth,
-        blue = 0.05f + 0.10f * warmth,
-    )
-    val bgBottom = Color(
-        red = 0.02f + 0.30f * warmth,
-        green = 0.01f + 0.15f * warmth,
-        blue = 0.03f + 0.05f * warmth,
+    // Smooth continuous glide between 500 ms ticks so the dawn gradient warms seamlessly.
+    val warmthState = animateFloatAsState(
+        targetValue = rawProgress,
+        animationSpec = tween(520, easing = LinearEasing),
+        label = "sunriseWarmth",
     )
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(bgTop, bgBottom)))
+            .drawBehind {
+                val warmth = warmthState.value
+                val bgTop = Color(
+                    red = 0.05f + 0.9f * warmth,
+                    green = 0.03f + 0.45f * warmth,
+                    blue = 0.05f + 0.10f * warmth,
+                )
+                val bgBottom = Color(
+                    red = 0.02f + 0.30f * warmth,
+                    green = 0.01f + 0.15f * warmth,
+                    blue = 0.03f + 0.05f * warmth,
+                )
+                drawRect(Brush.verticalGradient(listOf(bgTop, bgBottom)))
+            }
     ) {
         Column(
             modifier = Modifier
@@ -216,66 +223,76 @@ private fun SunriseScreen(
                 .safeDrawingPadding()
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Spacer(modifier = Modifier.height(32.dp))
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(
+                    Icons.Default.WbSunny,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.7f + 0.3f * rawProgress),
+                    modifier = Modifier.size(32.dp),
+                )
+                Spacer(modifier = Modifier.height(10.dp))
                 Text(
                     text = stringResource(R.string.sunrise_title),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 6.sp,
-                    color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.7f + 0.3f * warmth)
+                    color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.7f + 0.3f * rawProgress),
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     text = formatNow(nowMillis),
-                    // Calm hero: light weight stays (gentle pre-alarm, not the
-                    // ring screen), but tabular numerals stop the tick-jitter.
                     style = MaterialTheme.typography.sunriseClock,
-                    color = Color.White.copy(alpha = 0.6f + 0.4f * warmth)
+                    color = Color.White.copy(alpha = 0.65f + 0.35f * rawProgress),
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = if (mainTriggerAt > 0L)
                         stringResource(
                             R.string.sunrise_countdown,
-                            remaining(mainTriggerAt, nowMillis)
+                            remaining(mainTriggerAt, nowMillis),
                         )
                     else stringResource(R.string.sunrise_running),
                     style = MaterialTheme.typography.titleMedium,
-                    color = Color.White.copy(alpha = 0.55f),
+                    color = Color.White.copy(alpha = 0.6f),
                 )
                 Spacer(modifier = Modifier.height(24.dp))
-                // The lead-in made visible: a gently rolling wave fills up to the real alarm.
-                val reduced = com.pepperonas.brutus.ui.theme.rememberReducedMotion()
-                androidx.compose.material3.LinearWavyProgressIndicator(
-                    progress = { progress },
+                LinearWavyProgressIndicator(
+                    progress = { warmthState.value },
                     modifier = Modifier.fillMaxWidth(0.7f),
                     color = MaterialTheme.colorScheme.tertiary,
-                    trackColor = Color.White.copy(alpha = 0.12f),
+                    trackColor = Color.White.copy(alpha = 0.14f),
                     amplitude = if (reduced) { _ -> 0f }
-                    else androidx.compose.material3.WavyProgressIndicatorDefaults.indicatorAmplitude,
+                    else WavyProgressIndicatorDefaults.indicatorAmplitude,
                 )
             }
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (canStopMain) {
+                AnimatedVisibility(
+                    visible = canStopMain,
+                    enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                        fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                ) {
+                    val stopInteraction = remember { MutableInteractionSource() }
                     Button(
                         onClick = onCancelMain,
+                        interactionSource = stopInteraction,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(56.dp),
+                            .height(56.dp)
+                            .springPressed(stopInteraction),
                         shape = MaterialTheme.shapes.large,
                     ) {
                         Text(
                             stringResource(R.string.sunrise_stop_alarm),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold,
                         )
                     }
                 }
@@ -286,14 +303,14 @@ private fun SunriseScreen(
                         .height(48.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color.Transparent,
-                        contentColor = Color.White.copy(alpha = 0.7f)
+                        contentColor = Color.White.copy(alpha = 0.72f),
                     ),
                     shape = MaterialTheme.shapes.large,
                 ) {
                     Text(
                         stringResource(R.string.sunrise_close),
                         style = MaterialTheme.typography.labelLarge,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))

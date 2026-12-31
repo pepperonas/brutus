@@ -12,6 +12,17 @@ import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +34,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,8 +48,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -45,9 +64,11 @@ import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
-import java.util.concurrent.Executors
-import androidx.compose.ui.res.stringResource
 import com.pepperonas.brutus.R
+import com.pepperonas.brutus.ui.theme.rememberReducedMotion
+import com.pepperonas.brutus.util.rememberBrutusHaptics
+import kotlinx.coroutines.delay
+import java.util.concurrent.Executors
 
 @Composable
 fun QrChallenge(
@@ -58,6 +79,8 @@ fun QrChallenge(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val haptics = rememberBrutusHaptics()
+    val reducedMotion = rememberReducedMotion()
     var hasCameraPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
@@ -66,9 +89,16 @@ fun QrChallenge(
     }
     var scannedWrong by remember { mutableStateOf(false) }
     var cameraFailed by remember { mutableStateOf(false) }
-    // Until the camera delivers frames the preview is black; the expressive loading indicator
-    // says "starting the camera" instead of looking broken.
     var streaming by remember { mutableStateOf(false) }
+
+    // Auto-reset wrong-QR highlight after 2.5 s so the viewfinder settles back calmly.
+    LaunchedEffect(scannedWrong) {
+        if (scannedWrong) {
+            haptics.reject()
+            delay(2500L)
+            scannedWrong = false
+        }
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -80,9 +110,6 @@ fun QrChallenge(
         }
     }
 
-    // Owned by the composition so they can be shut down when the challenge
-    // leaves the screen — otherwise the camera keeps streaming until the
-    // hosting activity dies.
     val analysisExecutor = remember { Executors.newSingleThreadExecutor() }
     val scanner = remember {
         BarcodeScanning.getClient(
@@ -92,9 +119,6 @@ fun QrChallenge(
         )
     }
     val cameraProviderRef = remember { arrayOfNulls<ProcessCameraProvider>(1) }
-    // Multiple frames can be in flight when the right code is scanned; make
-    // sure onComplete fires exactly once (a double-fire would skip the next
-    // challenge in the sequence).
     val completed = remember { mutableStateOf(false) }
     DisposableEffect(Unit) {
         onDispose {
@@ -109,12 +133,12 @@ fun QrChallenge(
             .fillMaxWidth()
             .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(
             text = stringResource(R.string.qr_title),
             style = MaterialTheme.typography.headlineMedium,
-            color = Color.White
+            color = Color.White,
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -122,25 +146,52 @@ fun QrChallenge(
         Text(
             text = stringResource(R.string.qr_instruction),
             style = MaterialTheme.typography.bodyLarge,
-            color = Color.White.copy(alpha = 0.7f)
+            color = Color.White.copy(alpha = 0.7f),
         )
 
         Spacer(modifier = Modifier.height(24.dp))
 
         if (hasCameraPermission && !cameraFailed) {
-            // Target frame: expressive squircle, wrong scans flash the border
-            // toward error before it settles back.
-            val borderColor by androidx.compose.animation.animateColorAsState(
+            val borderColor by animateColorAsState(
                 targetValue = if (scannedWrong) MaterialTheme.colorScheme.error
                 else MaterialTheme.colorScheme.tertiary,
-                animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                label = "qrBorder"
+                animationSpec = if (reducedMotion) snap() else MaterialTheme.motionScheme.defaultEffectsSpec(),
+                label = "qrBorder",
             )
+            // Subtle scanning beam drawn in drawWithContent (zero recomposition; static/hidden when reduced motion).
+            val scanFraction = if (streaming && !reducedMotion) {
+                rememberInfiniteTransition(label = "qrScanLine").animateFloat(
+                    initialValue = 0.12f,
+                    targetValue = 0.88f,
+                    animationSpec = infiniteRepeatable(
+                        tween(1800, easing = FastOutSlowInEasing),
+                        RepeatMode.Reverse,
+                    ),
+                    label = "scanY",
+                )
+            } else null
+
             Box(
                 modifier = Modifier
                     .size(280.dp)
-                    .border(3.dp, borderColor, MaterialTheme.shapes.extraLarge),
-                contentAlignment = Alignment.Center
+                    .clip(MaterialTheme.shapes.extraLarge)
+                    .border(3.dp, borderColor, MaterialTheme.shapes.extraLarge)
+                    .drawWithContent {
+                        drawContent()
+                        val frac = scanFraction?.value
+                        if (frac != null) {
+                            val y = size.height * frac
+                            drawLine(
+                                brush = Brush.horizontalGradient(
+                                    listOf(Color.Transparent, borderColor.copy(alpha = 0.85f), Color.Transparent)
+                                ),
+                                start = Offset(16.dp.toPx(), y),
+                                end = Offset(size.width - 16.dp.toPx(), y),
+                                strokeWidth = 2.5.dp.toPx(),
+                            )
+                        }
+                    },
+                contentAlignment = Alignment.Center,
             ) {
                 AndroidView(
                     factory = { ctx ->
@@ -168,7 +219,7 @@ fun QrChallenge(
                                         if (mediaImage != null && !completed.value) {
                                             val inputImage = InputImage.fromMediaImage(
                                                 mediaImage,
-                                                imageProxy.imageInfo.rotationDegrees
+                                                imageProxy.imageInfo.rotationDegrees,
                                             )
                                             scanner.process(inputImage)
                                                 .addOnSuccessListener { barcodes ->
@@ -200,7 +251,7 @@ fun QrChallenge(
                                     lifecycleOwner,
                                     CameraSelector.DEFAULT_BACK_CAMERA,
                                     preview,
-                                    imageAnalysis
+                                    imageAnalysis,
                                 )
                             } catch (e: Exception) {
                                 Log.e("QrChallenge", "Camera bind failed", e)
@@ -210,28 +261,29 @@ fun QrChallenge(
 
                         previewView
                     },
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
                 )
                 androidx.compose.animation.AnimatedVisibility(
                     visible = !streaming,
-                    exit = androidx.compose.animation.fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                    exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
                 ) {
-                    androidx.compose.material3.LoadingIndicator(color = MaterialTheme.colorScheme.tertiary)
+                    LoadingIndicator(color = MaterialTheme.colorScheme.tertiary)
                 }
             }
 
-            if (scannedWrong) {
-                Spacer(modifier = Modifier.height(16.dp))
+            AnimatedVisibility(
+                visible = scannedWrong,
+                enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
+                exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+            ) {
                 Text(
                     text = stringResource(R.string.qr_wrong),
                     color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyLarge
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(top = 16.dp),
                 )
             }
         } else {
-            // Without a camera the alarm must still be solvable: the user may grant the permission
-            // now, or solve math problems in the QR code's place. Back is blocked while ringing, so a
-            // bare message here would leave only force-stopping the app.
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -246,15 +298,15 @@ fun QrChallenge(
                     ),
                     color = Color.White,
                     style = MaterialTheme.typography.bodyLarge,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    textAlign = TextAlign.Center,
                 )
                 if (!cameraFailed) {
-                    androidx.compose.material3.Button(
+                    Button(
                         onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.qr_allow_camera)) }
                 }
-                androidx.compose.material3.FilledTonalButton(
+                FilledTonalButton(
                     onClick = onUseMathInstead,
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(stringResource(R.string.qr_use_math_instead)) }
